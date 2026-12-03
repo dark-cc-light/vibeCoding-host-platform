@@ -97,3 +97,35 @@ class TestDeleteDeviceData:
         assert result == {"samples": 1, "alarms": 1}
         # 剩 09:00 和 11:00 两条采样、11:00 一条报警
         assert history_db.count_device_data("dev-001") == {"samples": 2, "alarms": 1, "unacked": 1}
+
+
+class TestRangeData:
+    """按时间段清理（所有设备）：系统设置页用。采样与报警同事务删除。"""
+
+    def test_count_and_delete_across_devices(self, tmp_db):
+        """时间段内所有设备的采样和报警都算进去、都删掉；范围外（早于/晚于）的保留。"""
+        for device_id in ("dev-001", "dev-002"):
+            for ts in ("2026-10-22 09:00:00.000", "2026-10-22 10:00:00.000", "2026-10-22 11:00:00.000"):
+                history_db.insert_batch(device_id, {"temperature": 1.0}, ts)
+        inside = history_db.insert_alarm("dev-001", "范围内报警", "warning", "2026-10-22 10:00:00.000")
+        history_db.insert_alarm("dev-002", "范围外报警", "critical", "2026-10-22 11:00:00.000")
+        history_db.acknowledge_alarms([inside])
+        window = ("2026-10-22 09:30:00", "2026-10-22 10:30:00")
+
+        assert history_db.count_range_data(*window) == {"samples": 2, "alarms": 1, "unacked": 0}
+        assert history_db.delete_range_data(*window) == {"samples": 2, "alarms": 1}
+        # 两台设备各剩 09:00、11:00 两条采样；报警只剩 11:00 那条（未确认）
+        left = [row["timestamp"] for row in history_db.query()]
+        assert left == ["2026-10-22 09:00:00.000"] * 2 + ["2026-10-22 11:00:00.000"] * 2
+        assert history_db.count_range_data("2026-10-22 00:00:00", "2026-10-22 23:59:59.999") == {
+            "samples": 4, "alarms": 1, "unacked": 1}
+
+    def test_needs_both_ends(self, tmp_db):
+        """起止时间不全就拒绝：这等于清空整库，不留这样的入口。"""
+        history_db.insert_batch("dev-001", {"temperature": 1.0}, "2026-10-22 10:00:00.000")
+        for start, end in ((None, None), ("2026-10-22 09:30:00", None), (None, "2026-10-22 10:30:00")):
+            with pytest.raises(ValueError):
+                history_db.count_range_data(start, end)
+            with pytest.raises(ValueError):
+                history_db.delete_range_data(start, end)
+        assert history_db.get_record_count() == 1

@@ -17,6 +17,7 @@ from .page_registry import PAGES, get_page
 from .sidebar import Sidebar
 from .main_area import MainArea
 from .serial.serial_manager import serial_manager
+from .qt_bridge import serial_events
 from .pages.placeholder import PlaceholderPage
 from .pages.params_page import ParamsPage
 from .pages.monitor_page import MonitorPage
@@ -222,8 +223,8 @@ class MainWindow(QMainWindow):
         stats.addStretch()
         tlayout.addLayout(stats)
 
-        # 串口状态变化联动
-        serial_manager.connection_changed.connect(self._on_connection_changed)
+        # 串口状态变化联动（经 Qt 信号转发器：串口管理器本身不依赖 Qt）
+        serial_events.connection_changed.connect(self._on_connection_changed)
 
         # 统计刷新定时器
         self._stats_timer = QTimer()

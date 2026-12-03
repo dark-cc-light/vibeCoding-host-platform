@@ -274,6 +274,46 @@ def get_record_count() -> int:
         conn.close()
 
 
+def summary() -> dict:
+    """库的概况：采样、报警各多少条（其中未确认的报警几条），最早和最晚的记录是什么时候。库里没有记录时是 None"""
+    conn = _get_conn()
+    try:
+        samples, oldest, newest = conn.execute(
+            "SELECT COUNT(*), MIN(timestamp), MAX(timestamp) FROM samples").fetchone()
+        alarms, unacked, alarm_oldest, alarm_newest = conn.execute(
+            "SELECT COUNT(*), SUM(acknowledged = 0), MIN(timestamp), MAX(timestamp) FROM alarms").fetchone()
+    finally:
+        conn.close()
+    return {
+        "samples": samples,
+        "alarms": alarms,
+        "unacked": unacked or 0,
+        "oldest": min(filter(None, (oldest, alarm_oldest)), default=None),
+        "newest": max(filter(None, (newest, alarm_newest)), default=None),
+    }
+
+
+def _cutoff(retention_days: int) -> Optional[str]:
+    """保留天数的截止线：早于它的是过期数据。保留天数不大于 0 表示永久保留，返回 None"""
+    if retention_days <= 0:
+        return None
+    return (datetime.now() - timedelta(days=retention_days)).strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
+
+
+def expired_counts(retention_days: int) -> dict:
+    """按保留天数算，已经过期的采样、报警各有多少条（清理之前先看一眼）"""
+    cutoff = _cutoff(retention_days)
+    if cutoff is None:
+        return {"samples": 0, "alarms": 0}
+    conn = _get_conn()
+    try:
+        samples = conn.execute("SELECT COUNT(*) FROM samples WHERE timestamp < ?", (cutoff,)).fetchone()[0]
+        alarms = conn.execute("SELECT COUNT(*) FROM alarms WHERE timestamp < ?", (cutoff,)).fetchone()[0]
+    finally:
+        conn.close()
+    return {"samples": samples, "alarms": alarms}
+
+
 def clear_all():
     """清空所有历史数据"""
     conn = _get_conn()
@@ -294,9 +334,9 @@ def purge_expired(retention_days: int) -> int:
 
     用于应用启动时和定期清理，控制数据库无限增长。
     """
-    if retention_days <= 0:
+    cutoff = _cutoff(retention_days)
+    if cutoff is None:
         return 0
-    cutoff = (datetime.now() - timedelta(days=retention_days)).strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
     conn = _get_conn()
     try:
         cur = conn.execute("DELETE FROM samples WHERE timestamp < ?", (cutoff,))
@@ -340,16 +380,7 @@ def count_device_data(
     返回 {"samples": n, "alarms": m, "unacked": k}。
     """
     where, params = _device_time_where(device_id, start_time, end_time)
-    conn = _get_conn()
-    try:
-        samples = conn.execute("SELECT COUNT(*) FROM samples" + where, params).fetchone()[0]
-        alarms = conn.execute("SELECT COUNT(*) FROM alarms" + where, params).fetchone()[0]
-        unacked = conn.execute(
-            "SELECT COUNT(*) FROM alarms" + where + " AND acknowledged = 0", params,
-        ).fetchone()[0]
-        return {"samples": samples, "alarms": alarms, "unacked": unacked}
-    finally:
-        conn.close()
+    return _count_where(where, params)
 
 
 def delete_device_data(
@@ -362,6 +393,25 @@ def delete_device_data(
     不传时间范围 = 删除该设备全部历史。与 clear_all 的区别：只影响指定设备。
     """
     where, params = _device_time_where(device_id, start_time, end_time)
+    return _delete_where(where, params)
+
+
+def _count_where(where: str, params: list) -> dict:
+    """按 WHERE 片段数采样、报警各多少条，其中未确认的报警几条"""
+    conn = _get_conn()
+    try:
+        samples = conn.execute("SELECT COUNT(*) FROM samples" + where, params).fetchone()[0]
+        alarms = conn.execute("SELECT COUNT(*) FROM alarms" + where, params).fetchone()[0]
+        unacked = conn.execute(
+            "SELECT COUNT(*) FROM alarms" + where + " AND acknowledged = 0", params,
+        ).fetchone()[0]
+        return {"samples": samples, "alarms": alarms, "unacked": unacked}
+    finally:
+        conn.close()
+
+
+def _delete_where(where: str, params: list) -> dict:
+    """按 WHERE 片段删采样和报警（同一个事务），返回各自删除条数"""
     conn = _get_conn()
     try:
         cur_samples = conn.execute("DELETE FROM samples" + where, params)
@@ -370,6 +420,24 @@ def delete_device_data(
         return {"samples": cur_samples.rowcount, "alarms": cur_alarms.rowcount}
     finally:
         conn.close()
+
+
+def _time_where(start_time: str, end_time: str) -> tuple[str, list]:
+    """构造按时间范围（闭区间、所有设备）的 WHERE 片段。起止时间都必须给：
+    "不选设备又不选时间段"等于清空整库，不留这样的入口"""
+    if not (start_time and end_time):
+        raise ValueError("按时间段清理必须给出起止时间")
+    return " WHERE timestamp >= ? AND timestamp <= ?", [start_time, end_time]
+
+
+def count_range_data(start_time: str, end_time: str) -> dict:
+    """预览：统计一段时间内所有设备将被删除的采样/报警条数（含未确认报警数）。系统设置页"按时间段清理"用"""
+    return _count_where(*_time_where(start_time, end_time))
+
+
+def delete_range_data(start_time: str, end_time: str) -> dict:
+    """删除一段时间内所有设备的历史数据（采样 + 报警，同一事务），返回各自删除条数。不可恢复"""
+    return _delete_where(*_time_where(start_time, end_time))
 
 
 def insert_alarm(device_id: str, content: str, level: str, ts: Optional[str] = None) -> int:
@@ -515,9 +583,9 @@ def clear_all_alarms() -> int:
 
 def purge_expired_alarms(retention_days: int) -> int:
     """删除超过保留天数的过期报警，返回删除条数（与 samples 保留策略一致）。"""
-    if retention_days <= 0:
+    cutoff = _cutoff(retention_days)
+    if cutoff is None:
         return 0
-    cutoff = (datetime.now() - timedelta(days=retention_days)).strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
     conn = _get_conn()
     try:
         cur = conn.execute("DELETE FROM alarms WHERE timestamp < ?", (cutoff,))

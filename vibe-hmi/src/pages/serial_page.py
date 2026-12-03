@@ -25,6 +25,7 @@ from .. import dialogs
 from ..store import store
 from .. import paths
 from ..serial.serial_manager import serial_manager
+from ..qt_bridge import serial_events
 
 # 日志文件保存目录（开发模式=项目根/history,打包模式=exe 同级/history）
 HISTORY_DIR = os.path.join(paths.app_root(), "history")
@@ -131,8 +132,8 @@ class SerialPage(QWidget):
         self._char_formats: dict[tuple[str, bool], QTextCharFormat] = {}
         self._build_ui()
         self._refresh_terminal()
-        # 接收串口数据（真实模式）
-        serial_manager.data_received.connect(self._on_serial_data)
+        # 接收串口数据（真实模式；经 Qt 信号转发器切回主线程）
+        serial_events.data_received.connect(self._on_serial_data)
 
     def _build_ui(self):
         layout = QVBoxLayout(self)

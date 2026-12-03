@@ -188,8 +188,8 @@ class MonitorPage(QWidget):
         self._build_device_bar()
         self._build_content()
         # 串口连接/断开时自动重建页面（空态 ↔ 正常态切换）
-        from ..serial.serial_manager import serial_manager
-        serial_manager.connection_changed.connect(self._on_connection_changed)
+        from ..qt_bridge import serial_events
+        serial_events.connection_changed.connect(self._on_connection_changed)
 
     def _on_connection_changed(self, connected: bool):
         """串口连接状态变化 → 重建监控页（空态 ↔ 正常态）"""

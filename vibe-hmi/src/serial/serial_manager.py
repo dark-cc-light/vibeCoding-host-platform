@@ -6,6 +6,10 @@
 - 模拟模式：无设备时自动回退，发送/接收走模拟逻辑（和监控页协议层模拟一致）
 
 全局单例 serial_manager，供工具栏连接操作、串口页终端、协议层 transport 共用。
+
+本模块不依赖 Qt（旧版 PySide6 界面和 Electron 版的 Python 后台共用它）。
+事件用 _Emitter 通知：回调在触发它的线程里执行（串口读线程，或调用 connect / disconnect 的线程）。
+需要切到别的线程的调用方自己负责，例如旧界面的 qt_bridge 转成 Qt 信号。
 """
 import time
 import random
@@ -13,7 +17,6 @@ import threading
 
 import serial
 import serial.tools.list_ports
-from PySide6.QtCore import QObject, Signal, QThread
 
 from ..protocol.modbus_protocol import (
     build_read_frame, build_write_frame, simulate_read_response,
@@ -21,54 +24,77 @@ from ..protocol.modbus_protocol import (
 )
 
 
-class ReadThread(QThread):
-    """串口后台读线程：持续读取串口数据，收到发 data_received 信号。
+class _Emitter:
+    """极简的事件通知：维护一个回调列表，emit 时逐个调用。
+
+    接口故意做成和 Qt 信号一样（connect / disconnect / emit），方便旧界面平移。
+    """
+
+    def __init__(self):
+        self._callbacks: list = []
+
+    def connect(self, callback):
+        if callback not in self._callbacks:
+            self._callbacks.append(callback)
+
+    def disconnect(self, callback=None):
+        if callback is None:
+            self._callbacks.clear()
+        elif callback in self._callbacks:
+            self._callbacks.remove(callback)
+
+    def emit(self, *args):
+        for callback in list(self._callbacks):
+            callback(*args)
+
+
+class ReadThread(threading.Thread):
+    """串口后台读线程：持续读取串口数据，收到就回调 on_data。
 
     与 transact() 用同一把 lock 互斥访问串口，防止两个线程同时
     read() 同一个串口 buffer 导致响应帧被后台线程抢先读走、transact 永远等不到。
     """
-    data_received = Signal(bytes)
 
-    def __init__(self, ser: serial.Serial, lock: threading.Lock):
-        super().__init__()
+    def __init__(self, ser: serial.Serial, lock: threading.Lock, on_data):
+        super().__init__(daemon=True)  # 守护线程：不阻止进程退出
         self._serial = ser
         self._lock = lock
+        self._on_data = on_data
         self._running = True
 
     def run(self):
         while self._running and self._serial and self._serial.is_open:
             # 短暂占锁读 buffer，读完立刻释放 → transact 期间会被阻挡
             try:
+                data = None
                 with self._lock:
                     n = self._serial.in_waiting
                     if n > 0:
                         data = self._serial.read(n)
-                        if data:
-                            # 信号是 queued connection，离开锁再 emit 避免跨线程卡顿
-                            self.data_received.emit(data)
+                if data:
+                    self._on_data(data)  # 离开锁再回调，避免回调里的事拖住串口
             except Exception:
                 break
-            self.msleep(20)  # 无数据时休眠，降低 CPU
+            time.sleep(0.02)  # 无数据时休眠，降低 CPU
 
     def stop(self):
+        """请求停止并等待线程退出（最多 2 秒）"""
         self._running = False
-        self.quit()
-        self.wait(2000)
+        if self.is_alive() and self is not threading.current_thread():
+            self.join(2.0)
 
 
-class SerialManager(QObject):
+class SerialManager:
     """串口管理器：连接/断开/读写/枚举端口
 
     真实串口模式：pyserial 打开端口，ReadThread 持续读取。
     模拟模式（无设备）：connect 时打开失败自动回退，send 时生成模拟回包。
     """
 
-    # 信号
-    data_received = Signal(bytes)        # 收到串口数据（真实模式）
-    connection_changed = Signal(bool)    # 连接状态变化（bool = 是否连接）
-
     def __init__(self):
-        super().__init__()
+        # 事件（每个实例各自一份）
+        self.data_received = _Emitter()        # 收到串口数据（真实模式），参数 bytes
+        self.connection_changed = _Emitter()   # 连接状态变化，参数 bool = 是否连接
         self._serial: serial.Serial | None = None
         self._reader: ReadThread | None = None
         self._is_mock = False
@@ -94,6 +120,11 @@ class SerialManager(QObject):
     @property
     def is_mock(self) -> bool:
         return self._is_mock
+
+    @property
+    def port(self) -> str:
+        """当前打开的串口名；没有连接时是空字符串"""
+        return getattr(self._serial, "portstr", "") if self._serial is not None else ""
 
     def connect(self, port: str, baudrate: int = 115200, bytesize: int = 8,
                 parity: str = "N", stopbits: float = 1, timeout: float = 0.1) -> bool:
@@ -122,8 +153,7 @@ class SerialManager(QObject):
             self.reset_stats()
             self.connection_changed.emit(True)
             # 启动后台读线程（与 transact 用同一把锁互斥访问串口）
-            self._reader = ReadThread(self._serial, self._serial_lock)
-            self._reader.data_received.connect(self._on_data_received)
+            self._reader = ReadThread(self._serial, self._serial_lock, self._on_data_received)
             self._reader.start()
             return True
         except Exception as e:

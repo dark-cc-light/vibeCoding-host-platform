@@ -414,8 +414,8 @@ class Store:
             pass
 
     def update_policy(self, enable: bool, timeout: int, unit: str, scope: str):
-        """更新策略并持久化"""
-        self.policy = {"enable": enable, "timeout": timeout, "unit": unit, "scope": scope}
+        """更新离线判定策略并持久化。只改这四项，策略里的其它项（如历史数据保留天数）保持不变"""
+        self.policy.update({"enable": enable, "timeout": timeout, "unit": unit, "scope": scope})
         self.save_policy()
 
     # ===== 模型配置 =====
@@ -441,8 +441,12 @@ class Store:
             pass
 
     def add_model_config(self, provider, base_url, api_key, model, enabled=False) -> str:
-        """新增模型配置，返回 id"""
-        cfg_id = f"mc-{len(self.model_config) + 1:03d}"
+        """新增模型配置，返回 id。
+        序号取"现有最大序号 + 1"：按现有个数算的话，删掉一条之后再加，新 id 会和剩下的那条重复
+        """
+        numbers = [int(cfg["id"][3:]) for cfg in self.model_config
+                   if str(cfg.get("id", "")).startswith("mc-") and cfg["id"][3:].isdigit()]
+        cfg_id = f"mc-{(max(numbers) if numbers else 0) + 1:03d}"
         self.model_config.append({
             "id": cfg_id, "provider": provider, "base_url": base_url,
             "api_key": api_key, "model": model, "enabled": enabled,
@@ -489,9 +493,15 @@ class Store:
         """重新从库加载报警（新增/确认/删除后调用，保持内存与库一致）。"""
         self._load_alarms()
 
-    def unack_count(self) -> int:
-        """未确认报警数"""
-        return sum(1 for a in self.alarms if not a.get("acknowledged"))
+    def unack_count(self, existing_only: bool = False) -> int:
+        """未确认报警数。
+
+        existing_only：只算现在还有的设备的。设备删了以后它的报警留在库里（报警记录页照旧列出、照旧计数），
+        但不再往设备总览的"当前告警"和侧栏的数字里算——删除确认框里写的就是"保留在库里，但删除后不再可见"
+        （2026-12-03 用户决定）。
+        """
+        ids = {d["id"] for d in self.devices} if existing_only else None
+        return sum(1 for a in self.alarms if not a.get("acknowledged") and (ids is None or a.get("device_id") in ids))
 
     def add_alarm(self, content: str, level: str, terminal: str, time_str: str = "") -> int | None:
         """新增一条报警，返回新 id。

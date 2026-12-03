@@ -21,6 +21,7 @@ import threading
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import pytest
+from PySide6.QtTest import QTest
 
 
 @pytest.fixture(scope="module")
@@ -74,3 +75,23 @@ class TestProtocolLogThreadSafety:
         qapp.processEvents()
 
         assert seen == []
+
+    def test_serial_data_reaches_page_on_main_thread(self, qapp):
+        """串口读线程收到的数据，经 Qt 信号转发器送到串口页时必须在主线程。
+
+        串口管理器不依赖 Qt，它的回调在触发线程里执行；旧界面靠 qt_bridge 转成 Qt 信号。
+        """
+        from src.serial import serial_manager as serial_manager_module
+        from src.pages.serial_page import SerialPage
+
+        page = SerialPage()
+        main_ident = threading.get_ident()
+        seen = _watch_doc_changes(page)
+
+        def feed():
+            serial_manager_module.serial_manager._on_data_received(b"\x01\x03\x02\x00\x64")
+
+        _call_from_worker(feed)
+        assert seen == [], "数据还没切到主线程就改了终端文档"
+        QTest.qWait(150)  # 串口页收到数据后攒 50ms 再整帧写入终端（等待可能的后续分片）
+        assert seen and set(seen) == {main_ident}, f"终端文档在非主线程被修改：{seen}"
