@@ -128,7 +128,7 @@ git push origin main
 .
 ├── README.md                    # 项目主文档
 ├── AGENTS.md                    # AI Agent 行为准则（本文件）
-├── vibe-hmi/                    # 上位机产品源码（PySide6，详见 vibe-hmi/AGENTS.md）
+├── vibe-hmi/                    # 上位机产品源码（PySide6 界面 + Python 后台 + Electron 新界面，详见 vibe-hmi/AGENTS.md）
 ├── memory-bank/                 # 核心规划文档（需求/技术栈/实施计划）+ 决策与修改记录
 ├── docs/                        # 知识库（HMI 规范/工作流/参考资料）
 ├── prompts/                     # 提示词入口
@@ -142,6 +142,7 @@ git push origin main
 - `README.md` - 项目主文档，面向人类开发者
 - `AGENTS.md` - AI Agent 操作手册（本文件）
 - `vibe-hmi/AGENTS.md` - 上位机源码目录的 Agent 操作手册
+- `vibe-hmi/desktop/README.md` - Electron 新界面的结构、约定和运行方法（开发中）
 - `memory-bank/` - 产品需求 / 技术栈 / 实施计划（功能变化须同步）
 - `memory-bank/decision-log.md` - 决策与修改记录（每次决策和修改后追加；动手改动前先查相关记录）
 
