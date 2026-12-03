@@ -1,0 +1,1354 @@
+@import 'tailwindcss';
+
+/* 深浅两套主题：在 <html> 上切换 .dark（见 state/theme.ts） */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Noto Sans SC（思源黑体）：设计稿用的字体。SIL Open Font License 1.1，许可证全文在 assets/fonts/OFL-NotoSansSC.txt。
+ * 一个文件带全部字重（100～900）。main.tsx 画界面之前先把它装进文档；block 是装不上时的保底（宁可暂时不见字，也不先出别的字体再换）
+ */
+@font-face {
+  font-family: 'Noto Sans SC';
+  src: url('./assets/fonts/NotoSansSC-VF.ttf') format('truetype');
+  font-weight: 100 900;
+  font-display: block;
+}
+
+/* Roboto Mono：设计稿里日志、报文、时间用的等宽字体。SIL Open Font License 1.1，许可证全文在 assets/fonts/OFL-RobotoMono.txt */
+@font-face {
+  font-family: 'Roboto Mono';
+  src: url('./assets/fonts/RobotoMono-VF.ttf') format('truetype');
+  font-weight: 100 700;
+  font-display: block;
+}
+
+/*
+ * 这里的令牌只管组件库管不到的部分：外壳（导航、顶栏、页头）、指标卡、串口日志区、对话框、滚动条。
+ * 按钮输入框表格这些的颜色和尺寸由组件库的主题给（见 theme.ts）。
+ * 两套都按 Figma 设计稿的令牌来（design/figma/design/tokens.json），深浅各一份。说明见 design/DESIGN.md。
+ */
+:root {
+  color-scheme: light;
+
+  /* 字体：和设计稿一样，正文 Noto Sans SC、日志报文 Roboto Mono，两个字体文件都随包带着（见文件开头的 @font-face）。
+     theme.ts 里的 fontFamily 和 --font-sans 是同一个值，改要一起改 */
+  --font-sans: 'Noto Sans SC', 'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Roboto Mono', 'Cascadia Mono', Consolas, ui-monospace, 'Microsoft YaHei UI', monospace;
+
+  /* 面与底 */
+  --color-page: #f2f4f7;
+  /* 卡片、导航、浮层的面 */
+  --color-surface: #ffffff;
+  /* 浅灰的面：表头、次要按钮、日志区、说明框 */
+  --color-alt: #e9edf2;
+  --color-alt-hover: #dde3ea;
+  --color-alt-active: #c3cad4;
+
+  /* 文字：两档。正文、次要；--color-fg-muted 是留给"更弱的提示"的，值和次要色相同（设计稿只有两档，占位提示也是次要色） */
+  --color-fg: #1f2430;
+  --color-fg-secondary: #5a6270;
+  --color-fg-muted: #5a6270;
+
+  /* 线 */
+  --color-line: #d5dae1;
+  --color-line-strong: #c3cad4;
+
+  /* 主色和它实心底上的字（主按钮的字、勾选框的对勾、AI 助手里用户说的话的气泡）。和 theme.ts 是同一个值，改要一起改 */
+  --color-primary: #0b62a6;
+  --color-primary-soft: #e3eef8;
+  --color-on-primary: #ffffff;
+
+  /* 状态色：有颜色的字配同色的浅底 */
+  --color-success: #17753a;
+  --color-success-soft: #e6f4ea;
+  --color-warning: #995200;
+  --color-warning-soft: #fff3e0;
+  --color-danger: #d92127;
+  --color-danger-soft: #fef2f2;
+
+  /* 链接色的字（AI 回复里的链接）。和 theme.ts 的 colorLink 是同一个值，改要一起改 */
+  --color-link: #0b62a6;
+
+  /* 串口日志区：时间灰、发送蓝、接收绿、警告红 */
+  --color-rx: #17753a;
+  --color-tx: #0b62a6;
+
+  /* 外壳的尺寸：导航栏展开 / 收起的宽度、顶栏高度 */
+  --sidebar-width: 240px;
+  --topbar-height: 56px;
+  /* 对话框在导航栏右边的主区里居中：从窗口正中往右挪半个导航栏 */
+  --modal-shift: 120px;
+}
+
+/* 导航栏收起时：<html data-sidebar="collapsed">（App.tsx 设） */
+:root[data-sidebar='collapsed'] {
+  --sidebar-width: 64px;
+  --modal-shift: 32px;
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* 深色主题靠"越亮越靠前"表达层次：底最暗，卡片亮一档，浮层再亮一档 */
+  --color-page: #12161c;
+  --color-surface: #1c222b;
+  --color-alt: #252d38;
+  --color-alt-hover: #2d3744;
+  --color-alt-active: #3a4655;
+
+  --color-fg: #e8ecf1;
+  --color-fg-secondary: #a3adbb;
+  --color-fg-muted: #a3adbb;
+
+  --color-line: #333c48;
+  --color-line-strong: #465164;
+
+  /* 深色底上主色是浅一点的蓝，实心底上放深色字（白字在上面看不清） */
+  --color-primary: #4c9ae8;
+  --color-primary-soft: #1d2e40;
+  --color-on-primary: #0b1622;
+
+  --color-success: #4cc46a;
+  --color-success-soft: #17301f;
+  --color-warning: #f2b134;
+  --color-warning-soft: #3a2c0d;
+  --color-danger: #f87171;
+  --color-danger-soft: #3a2022;
+
+  --color-link: #4c9ae8;
+
+  --color-rx: #4cc46a;
+  --color-tx: #4c9ae8;
+}
+
+/* 会随主题切换的令牌：登记成 Tailwind 的工具类，引用的是变量而不是写死的值 */
+@theme inline {
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --color-page: var(--color-page);
+  --color-surface: var(--color-surface);
+  --color-alt: var(--color-alt);
+  --color-fg: var(--color-fg);
+  --color-fg-secondary: var(--color-fg-secondary);
+  --color-fg-muted: var(--color-fg-muted);
+  --color-line: var(--color-line);
+  --color-line-strong: var(--color-line-strong);
+  --color-primary: var(--color-primary);
+  --color-primary-soft: var(--color-primary-soft);
+  --color-on-primary: var(--color-on-primary);
+  --color-success: var(--color-success);
+  --color-warning: var(--color-warning);
+  --color-danger: var(--color-danger);
+  --color-rx: var(--color-rx);
+  --color-tx: var(--color-tx);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    overflow: hidden;
+    font-size: 14px;
+    line-height: 1.5714;
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* 滚动条跟着主题走：平时看不见，鼠标停在那块滚动区上才出现一条细的（设计稿里没有滚动条） */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-thumb {
+    background: transparent;
+    border-radius: 4px;
+  }
+
+  :hover::-webkit-scrollbar-thumb {
+    background: var(--color-line-strong);
+  }
+
+  :hover::-webkit-scrollbar-thumb:hover {
+    background: var(--color-fg-muted);
+  }
+}
+
+/* 内容区整页滚动时不出滚动条：出了的话卡片会被挤窄 8 像素，和设计稿对不上 */
+#root main {
+  scrollbar-width: none;
+}
+
+#root main::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+@layer components {
+  /* ---------- 外壳 ---------- */
+
+  /* 导航栏：固定在左边，白底、右边一道线；收起时 64 宽 */
+  .sidebar {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    width: var(--sidebar-width);
+    overflow: hidden;
+    background: var(--color-surface);
+    border-right: 1px solid var(--color-line);
+    transition: width 0.15s ease;
+  }
+
+  /* 品牌：产品名（18 粗）+ 版本（12 次要色），上下隔 4，整块上 20、下 12（共 80 高，菜单从这里往下排）。
+     设计稿里名字左边还有一个图标，用户说不好看，去掉了（2026-12-03） */
+  .brand {
+    display: flex;
+    flex: none;
+    align-items: center;
+    padding: 20px 20px 12px;
+  }
+
+  .brand-text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .sidebar.is-collapsed .brand {
+    /* 收起时这块是空的，留 72 高（设计稿里放图标的那一块），菜单和设计稿一样从 76 开始 */
+    box-sizing: border-box;
+    height: 72px;
+    padding: 0;
+  }
+
+  .brand-name {
+    font-size: 18px;
+    line-height: 26px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .brand-sub {
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--color-fg-secondary);
+    white-space: nowrap;
+  }
+
+  /* 菜单：左右各留 12；分组名上 12、右 12、下 4、左 12；每一项 40 高、里面左右各 12、图标和名字之间 12、圆角 6 */
+  .nav {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    padding: 0 12px;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .nav-group-title {
+    padding: 12px 12px 4px;
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--color-fg-secondary);
+    white-space: nowrap;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    height: 40px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--color-fg-secondary);
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 22px;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+  }
+
+  .nav-item:hover {
+    background: var(--color-page);
+  }
+
+  .nav-item:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: -2px;
+  }
+
+  /* 当前项：主色的浅底、图标和字都是主色、字加粗 */
+  .nav-item.is-active {
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+    font-weight: 700;
+  }
+
+  .nav-item-text {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .nav-tag {
+    flex: none;
+  }
+
+  /* 收起：只留 40×40 的图标，分组名换成一道 32 宽的细线 */
+  .sidebar.is-collapsed .nav {
+    padding: 4px 12px;
+  }
+
+  .sidebar.is-collapsed .nav-item {
+    justify-content: center;
+    padding: 0;
+  }
+
+  .nav-divider {
+    height: 1px;
+    margin: 10px 4px;
+    background: var(--color-line);
+  }
+
+  .clock {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 12px 20px 20px;
+    white-space: nowrap;
+  }
+
+  .clock-time {
+    font-size: 20px;
+    line-height: 28px;
+    font-weight: 700;
+  }
+
+  .clock-date {
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--color-fg-secondary);
+  }
+
+  /* 顶栏：在主区的最上面。四样东西两端对齐、中间均分：收起菜单、连接状态、串口参数、右边的连接控件 */
+  .topbar {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    height: var(--topbar-height);
+    padding: 0 24px;
+  }
+
+  .topbar-right {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .topbar-format {
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--color-fg-secondary);
+    white-space: nowrap;
+  }
+
+  /* 图标按钮：36 见方的白底细边框，里面 18 的图标（次要色） */
+  .icon-btn {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid var(--color-line);
+    border-radius: 6px;
+    background: var(--color-surface);
+    color: var(--color-fg-secondary);
+    cursor: pointer;
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease;
+  }
+
+  .icon-btn:hover {
+    background: var(--color-page);
+    color: var(--color-fg);
+  }
+
+  .icon-btn:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  /* 图标按钮的小号（28 见方）和没有底、没有边的样式：扩展指令面板里的关闭、删除 */
+  .icon-btn-sm {
+    width: 28px;
+    height: 28px;
+  }
+
+  /* 32 见方的（报警记录底部的翻页）；不能点的淡到 45% */
+  .icon-btn-32 {
+    width: 32px;
+    height: 32px;
+  }
+
+  .icon-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .icon-btn:disabled:hover {
+    background: var(--color-surface);
+    color: var(--color-fg-secondary);
+  }
+
+  .icon-btn-plain {
+    border-color: transparent;
+    background: transparent;
+  }
+
+  /* 胶囊：当前状态（连接了没有）。32 高、里面左右各 12、圆角 16、12 的粗体字 */
+  .pill {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 16px;
+    font-size: 12px;
+    line-height: 18px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .pill-ok {
+    background: var(--color-success-soft);
+    color: var(--color-success);
+  }
+
+  .pill-warn {
+    background: var(--color-warning-soft);
+    color: var(--color-warning);
+  }
+
+  /* 页头：标题（18 粗）+ 一句说明，右边是这一页的常用控件 */
+  .page-header {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 46px;
+  }
+
+  .page-title {
+    margin: 0;
+    font-size: 18px;
+    line-height: 26px;
+    font-weight: 700;
+  }
+
+  .page-subtitle {
+    margin: 2px 0 0;
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--color-fg-secondary);
+  }
+
+  /* 内容区的一页：页头在上，卡片从上往下排；根节点撑满，最后一张卡片 flex-1 占满剩下的高度 */
+  .page {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-height: 100%;
+  }
+
+  .page-fill {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 16px;
+    min-height: 0;
+  }
+
+  /* ---------- 读数 ---------- */
+
+  /* 指标卡（总览页的四个数字）：名称、数值 + 单位、一行说明 */
+  .kpi {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    padding: 16px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: 10px;
+  }
+
+  /* 读数卡（实时点位、国网的实时数据）：名称、数值 + 单位、状态行 */
+  .metric {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    padding: 12px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: 10px;
+  }
+
+  .metric-label {
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--color-fg-secondary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* 数值行：数字和单位底边对齐（设计稿是 end，不是基线对齐——那样行会被单位的行框撑高），行高就是数字的 28 */
+  .metric-value-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+  }
+
+  .metric-value {
+    font-size: 20px;
+    line-height: 28px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .metric-unit {
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--color-fg-secondary);
+  }
+
+  /* 说明行：一行字时 18 高，放标签时 22 高（标签是行内块，放在行框里会把行撑到 24） */
+  .metric-status {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--color-fg-secondary);
+    white-space: nowrap;
+  }
+
+  .metric-status > .truncate {
+    min-width: 0;
+  }
+
+  /* 趋势图横轴上的时刻：80 宽的一块，字居中，贴在图区下面 8 的地方（位置由 TrendChart 算） */
+  .chart-x-label {
+    position: absolute;
+    bottom: 4px;
+    width: 80px;
+    height: 18px;
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--color-fg-secondary);
+    text-align: center;
+    pointer-events: none;
+  }
+
+  .metric-status.is-error {
+    color: var(--color-danger);
+  }
+
+  /* 对话框顶上的提示条：浅色的底、同色的图标和字（"删除后不可恢复"这类话） */
+  .dialog-banner {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 6px;
+    background: var(--color-warning-soft);
+    color: var(--color-warning);
+  }
+
+  .dialog-banner.is-danger {
+    background: var(--color-danger-soft);
+    color: var(--color-danger);
+  }
+
+  /* 说明框：浅灰底，放一段说明或一张小表 */
+  .panel {
+    padding: 12px;
+    background: var(--color-alt);
+    border-radius: 6px;
+  }
+
+  /* "名称  值"的一行信息：名称定宽（默认 96）、次要色，和值之间隔 12 */
+  .info-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 22px;
+  }
+
+  .info-label {
+    flex: none;
+    width: var(--label-width, 96px);
+    color: var(--color-fg-secondary);
+    white-space: nowrap;
+  }
+
+  .info-value {
+    flex: 1;
+    min-width: 0;
+  }
+
+  /* 空状态：圆底的图标（48 的圆里放 28 的图标）+ 一句话，在自己的格子里居中 */
+  .empty-hint {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    height: 100%;
+    padding: 24px;
+    font-size: 14px;
+    line-height: 22px;
+    color: var(--color-fg-secondary);
+    text-align: center;
+  }
+
+  .empty-hint-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 24px;
+    background: var(--color-alt);
+  }
+
+  /* ---------- 串口页 ---------- */
+
+  /* 日志区：跟主题走的浅灰底；行不按宽度折行。12 的字、行高 18，行与行之间 2（和 SerialPage.tsx 的 LINE_HEIGHT 一致）。
+     没连上、一行都没有时不铺底色，中间只放一句空状态 */
+  .terminal {
+    position: relative;
+    min-height: 0;
+    flex: 1;
+    overflow: auto;
+    padding: 16px;
+    background: var(--color-alt);
+    border-radius: 6px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 18px;
+  }
+
+  .terminal.is-blank {
+    background: transparent;
+  }
+
+  /* 日志的一行：时间（12 个等宽字符那么宽）、方向标签（40 宽、粗体）、正文，中间各隔 12 */
+  .term-piece {
+    display: flex;
+    gap: 12px;
+    height: 18px;
+    margin-bottom: 2px;
+    white-space: pre;
+  }
+
+  .term-time {
+    flex: none;
+    width: 12ch;
+    color: var(--color-fg-secondary);
+  }
+
+  .term-dir {
+    flex: none;
+    width: 40px;
+    font-weight: 700;
+  }
+
+  .term-text {
+    flex: none;
+    color: var(--color-fg);
+  }
+
+  /* 读写结果的对话框、AI 工具调用的结果：等宽、可滚动，现场排错时照着抄 */
+  .gw-log {
+    max-height: 260px;
+    overflow: auto;
+    margin: 12px 0 0;
+    padding: 12px;
+    border-radius: 6px;
+    background: var(--color-alt);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    user-select: text;
+  }
+
+  /* 国网结果对话框里的报文流水：一行是"40 宽的标签 + 等宽字的报文"，报文占满剩下的宽度、放不下折行 */
+  .traffic-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .traffic-hex {
+    flex: 1;
+    min-width: 0;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 18px;
+    word-break: break-all;
+    user-select: text;
+  }
+
+  /* 扩展指令面板里的每一行；鼠标停上去才出现删除 */
+  .ext-row .ext-delete {
+    visibility: hidden;
+  }
+
+  .ext-row:hover .ext-delete,
+  .ext-row:focus-within .ext-delete {
+    visibility: visible;
+  }
+
+  /* 数字用等宽数位，表格里才对得齐 */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /*
+   * AI 助手的对话（设计稿）：
+   * 用户的话靠右，主色实心底、圆角 10、里面上下 10 左右 14；
+   * 助手的话靠左，没有底、没有线，最宽 640；
+   * 工具调用是一张 520 宽的浅灰卡片，左边一道 3 的细线，里面是"图标 + 名称 + 说明"和一块等宽字的结果。
+   */
+  .chat-user {
+    align-self: flex-end;
+    max-width: 78%;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    white-space: pre-wrap;
+    word-break: break-word;
+    user-select: text;
+  }
+
+  .chat-assistant {
+    align-self: flex-start;
+    max-width: 640px;
+    user-select: text;
+  }
+
+  .chat-tool {
+    align-self: flex-start;
+    width: min(78%, 520px);
+    padding: 12px;
+    padding-left: 9px;
+    border-inline-start: 3px solid var(--color-line);
+    border-radius: 6px;
+    background: var(--color-alt);
+    font-size: 12px;
+  }
+
+  /* 交给模型看的结果：等宽字，一行 20（18 的行 + 2 的间距），最多 110 高 */
+  .chat-tool-result {
+    max-height: 110px;
+    margin: 8px 0 0;
+    padding: 12px;
+    overflow: auto;
+    border-radius: 6px;
+    background: var(--color-alt);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 20px;
+    white-space: pre-wrap;
+    word-break: break-all;
+    user-select: text;
+  }
+
+  /* 对话输入框：一行的时候 36 高（和按钮一样） */
+  #root .ant-input.chat-input {
+    padding: 6px 11px;
+  }
+
+  /* 回复里的 Markdown：标题不放大（气泡里放大很突兀），表格、代码块按主题的线和底色来 */
+  .md > :first-child {
+    margin-top: 0;
+  }
+
+  .md > :last-child {
+    margin-bottom: 0;
+  }
+
+  .md p,
+  .md ul,
+  .md ol,
+  .md blockquote,
+  .md pre,
+  .md table {
+    margin: 0 0 8px;
+  }
+
+  .md h1,
+  .md h2,
+  .md h3,
+  .md h4 {
+    margin: 12px 0 6px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .md ul {
+    padding-left: 20px;
+    list-style: disc;
+  }
+
+  .md ol {
+    padding-left: 20px;
+    list-style: decimal;
+  }
+
+  .md li {
+    margin: 2px 0;
+  }
+
+  .md li > p {
+    margin: 0;
+  }
+
+  .md code {
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: var(--color-alt);
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+
+  .md pre {
+    padding: 8px 10px;
+    border-radius: 6px;
+    background: var(--color-alt);
+    overflow-x: auto;
+  }
+
+  .md pre code {
+    padding: 0;
+    background: none;
+  }
+
+  /* 表格宽的时候在气泡里横向滚动，不把气泡撑破 */
+  .md table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  .md th,
+  .md td {
+    padding: 4px 10px;
+    border: 1px solid var(--color-line);
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  .md th {
+    background: var(--color-alt);
+    font-weight: 600;
+  }
+
+  .md blockquote {
+    padding-left: 10px;
+    border-left: 3px solid var(--color-line-strong);
+    color: var(--color-fg-secondary);
+  }
+
+  .md a {
+    color: var(--color-link);
+  }
+
+  .md hr {
+    margin: 8px 0;
+    border: none;
+    border-top: 1px solid var(--color-line);
+  }
+}
+
+/*
+ * 调整组件库自己画出来的部分。
+ *
+ * 组件库的样式不在 CSS 图层里，会盖过上面各层里的同名属性，所以这类调整只能写在这里（不进图层），
+ * 并且用 #root 把优先级抬到它之上。能用主题令牌解决的都走 theme.ts，这里只留令牌管不到的排布。
+ * 对话框是挂在 body 下面的（不在 #root 里面），管它的规则要用 body 起头。
+ */
+
+/* 对话框在导航栏右边的主区里水平居中（垂直居中由 ConfigProvider 的 modal.centered 管） */
+body .ant-modal {
+  left: var(--modal-shift);
+}
+
+body .ant-modal-title,
+body .ant-modal-confirm-title {
+  font-weight: 700;
+}
+
+/* 设计稿的对话框（components/Dialog.tsx）：里面四周 24，标题行和内容自己排；不带投影——靠四成的黑色遮罩和主区分开。
+   组件库 6 里带白底、内边距和投影的那一层叫 .ant-modal-container（旧版本里是 .ant-modal-content），两个都写上 */
+body .hmi-dialog .ant-modal-container,
+body .hmi-dialog .ant-modal-content {
+  padding: 24px;
+  box-shadow: none;
+}
+
+body .hmi-dialog .ant-modal-body {
+  padding: 0;
+}
+
+/* 贴着上面的那种（删历史数据）：在整扇窗口里水平居中，不往右挪 */
+body .ant-modal.hmi-dialog-at-top {
+  left: 0;
+}
+
+/* 卡片：一圈细边（线的颜色）、圆角 10。卡头上 14、左右 20，至少 32 高（放得下小号按钮），标题 14 粗；
+   卡头和内容之间隔 12，下面不画线。要在卡头下面放别的东西（串口页的页签）时卡头还是这么高 */
+#root .ant-card {
+  border-color: var(--color-line);
+}
+
+#root .ant-card-head {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  box-sizing: content-box;
+  min-height: 22px;
+  margin-bottom: 0;
+  padding: 14px 20px 0;
+  border-bottom: 0;
+  font-weight: 700;
+}
+
+/* 卡头里有按钮时至少 32 高（放得下小号按钮），没有按钮就是一行标题的 22 */
+#root .ant-card-head:has(.ant-card-extra) {
+  min-height: 32px;
+}
+
+#root .ant-card-head-wrapper {
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+#root .ant-card-head-title {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+#root .ant-card-extra {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+  padding: 0;
+}
+
+#root .ant-card:has(> .ant-card-head) > .ant-card-body {
+  padding-top: 12px;
+}
+
+/*
+ * 表格：单元格 12 的字、左右各 12；表头 36 高（浅灰底、次要色的粗体小字、下面没有线），圆角 6；
+ * 行下面一道细线，最后一行不画。行高默认 40；设计稿里个别表更矮或更高，给表格加 rows-36 / rows-44 / rows-48。
+ * 内边距写在变量里：--row-pad = (行高 − 18) ÷ 2
+ */
+/* 组件库把 className 挂在整个表格的外层包裹上（不是 .ant-table），行高的类也写在外层 */
+#root .ant-table-wrapper {
+  --row-pad: 11px;
+}
+
+#root .rows-36 {
+  --row-pad: 9px;
+}
+
+#root .rows-44 {
+  --row-pad: 13px;
+}
+
+#root .rows-48 {
+  --row-pad: 15px;
+}
+
+#root .ant-table {
+  font-size: 12px;
+  line-height: 18px;
+}
+
+#root .ant-table-thead > tr > th,
+#root .ant-table-thead > tr > td {
+  height: 36px;
+  padding: 0 12px;
+  border-bottom: 0;
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+#root .ant-table-tbody > tr > td {
+  padding: var(--row-pad) 12px;
+  border-bottom: 1px solid var(--color-line);
+}
+
+#root .ant-table-tbody > tr:last-child > td {
+  border-bottom: 0;
+}
+
+/* 勾选的行不变底色（设计稿里勾没勾只看勾选框） */
+#root .ant-table-tbody > tr.ant-table-row-selected > td,
+#root .ant-table-tbody > tr.ant-table-row-selected:hover > td {
+  background: transparent;
+}
+
+/* 勾选框的格：勾选框的外层是行内元素、行高 22，会把行撑到 45。改成行内的弹性盒后它只有 18 高；
+   顶边对齐——按基线排的话，它的基线在底边，行框会被撑回 22 */
+#root .ant-table .ant-checkbox-wrapper {
+  display: inline-flex;
+  align-items: center;
+  line-height: 18px;
+  vertical-align: top;
+}
+
+/* 放标签的格：行框跟着标签走（22），上下内边距各让出 2，行高不变 */
+#root .ant-table-tbody > tr > td:has(> .status-tag) {
+  padding-block: calc(var(--row-pad) - 2px);
+  line-height: 22px;
+}
+
+/* 状态标签：22 高、里面左右各 8、圆角 6。组件库不带边的标签还留着 1 像素的透明边，去掉它宽高才对得上 */
+#root .status-tag,
+body .status-tag {
+  height: 22px;
+  padding-inline: 8px;
+  border-width: 0;
+  line-height: 22px;
+}
+
+/* 小号按钮：图标 14、图标和字之间 6（大号是 16 和 8）。组件库 6 的按钮用 gap 排图标和字 */
+#root .ant-btn-sm {
+  gap: 6px;
+}
+
+#root .ant-btn-sm .ant-btn-icon svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* 下拉框右边的箭头是次要色（组件库默认用更淡的第四级色） */
+#root .ant-select-suffix,
+body .ant-select-suffix {
+  color: var(--color-fg-secondary);
+}
+
+/* 连着串口时顶栏的两个下拉框、"串口设置"里的三个都不能改，但样子不变（设计稿里连着的时候还是白底细边），只是鼠标变成禁用的样子 */
+#root .topbar .ant-select-disabled,
+body .topbar-popover .ant-select-disabled {
+  background: var(--color-surface);
+  border-color: var(--color-line);
+  color: var(--color-fg);
+  cursor: not-allowed;
+}
+
+#root .topbar .ant-select-disabled .ant-select-content,
+#root .topbar .ant-select-disabled .ant-select-input,
+body .topbar-popover .ant-select-disabled .ant-select-content,
+body .topbar-popover .ant-select-disabled .ant-select-input {
+  color: var(--color-fg);
+  cursor: not-allowed;
+}
+
+#root .topbar .ant-select-disabled .ant-select-suffix,
+body .topbar-popover .ant-select-disabled .ant-select-suffix {
+  color: var(--color-fg-secondary);
+}
+
+/* 让页签的内容区撑满剩下的高度：串口日志区要占满卡片（组件库的页签默认只有内容那么高）。
+   组件库的页签从外到内是四层：body-holder → body → content（每个页签一层）→ 页签里的内容 */
+#root .fill-tabs {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+#root .fill-tabs > .ant-tabs-body-holder,
+#root .fill-tabs > .ant-tabs-body-holder > .ant-tabs-body,
+#root .fill-tabs > .ant-tabs-body-holder > .ant-tabs-body > .ant-tabs-content:not(.ant-tabs-content-hidden) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* 串口页的页签画成分段选择的样子：浅灰的槽（里面 2、每段之间 2），选中的那段是卡片色、主色的粗体小字。
+   页签和下面的内容之间隔 12（和卡片里别的地方一样；组件库默认是 16） */
+#root .tabs-segmented > .ant-tabs-nav {
+  margin: 0 0 12px;
+  gap: 12px;
+}
+
+#root .tabs-segmented > .ant-tabs-nav::before {
+  display: none;
+}
+
+#root .tabs-segmented > .ant-tabs-nav .ant-tabs-nav-list {
+  align-self: center;
+  gap: 2px;
+  padding: 2px;
+  background: var(--color-alt);
+  border-radius: 6px;
+}
+
+#root .tabs-segmented > .ant-tabs-nav .ant-tabs-tab {
+  margin: 0;
+  padding: 7px 12px;
+  border-radius: 4px;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+#root .tabs-segmented > .ant-tabs-nav .ant-tabs-tab .ant-tabs-tab-btn {
+  color: var(--color-fg-secondary);
+  font-weight: 400;
+}
+
+#root .tabs-segmented > .ant-tabs-nav .ant-tabs-tab-active {
+  background: var(--color-surface);
+}
+
+#root .tabs-segmented > .ant-tabs-nav .ant-tabs-tab-active .ant-tabs-tab-btn {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+#root .tabs-segmented > .ant-tabs-nav .ant-tabs-ink-bar {
+  display: none;
+}
+
+/* 分段选择（ASCII / HEX、历史数据的时间范围）和上面的页签一个样子：槽里 2、段之间 2，段 32 高、里面左右各 12 */
+#root .ant-segmented,
+body .ant-segmented {
+  padding: 2px;
+  background: var(--color-alt);
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+#root .ant-segmented .ant-segmented-item,
+body .ant-segmented .ant-segmented-item {
+  padding: 0 12px;
+  border-radius: 4px;
+}
+
+#root .ant-segmented .ant-segmented-item-label,
+body .ant-segmented .ant-segmented-item-label {
+  min-height: 32px;
+  padding: 0;
+  line-height: 32px;
+  color: var(--color-fg-secondary);
+}
+
+#root .ant-segmented .ant-segmented-item-selected,
+body .ant-segmented .ant-segmented-item-selected {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+/* 弹出层（扩展指令面板这类）：卡片色的面、一圈细线、圆角 10，没有投影（设计稿的样子） */
+body .ant-popover-container,
+body .ant-dropdown-menu,
+body .ant-select-dropdown {
+  border: 1px solid var(--color-line);
+  box-shadow: none;
+}
+
+body .ant-popover-container {
+  border-radius: 10px;
+}
+
+/* 日志区的滚动条：鼠标不在上面时是透明的（设计稿里没有滚动条；滚轮和拖动照常可用） */
+.terminal::-webkit-scrollbar-thumb {
+  background: transparent;
+}
+
+.terminal:hover::-webkit-scrollbar-thumb {
+  background: var(--color-line-strong);
+}
+
+/* 不能点的按钮：设计稿里是原样淡到 45%（不是组件库那种换成灰底灰字） */
+#root .ant-btn:disabled,
+body .ant-btn:disabled {
+  background: var(--color-alt);
+  color: var(--color-fg);
+  opacity: 0.45;
+}
+
+#root .ant-btn-primary:disabled,
+body .ant-btn-primary:disabled {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+#root .ant-btn-text:disabled,
+body .ant-btn-text:disabled {
+  background: transparent;
+}
+
+#root .ant-btn-text.ant-btn-dangerous:disabled,
+body .ant-btn-text.ant-btn-dangerous:disabled {
+  color: var(--color-danger);
+}
+
+/* 勾选框的对勾、单选按钮选中后的圆点：组件库固定画成白色，深色主题的主色底上换成深色（开关的把手在 theme.ts 里改） */
+#root .ant-checkbox-checked .ant-checkbox-inner::after {
+  border-color: var(--color-on-primary);
+}
+
+#root .ant-radio-checked .ant-radio-inner::after {
+  background-color: var(--color-on-primary);
+}
+
+/* 横向表单的一行不折行：数字输入框、日期选择这类有固定最小宽度的控件，格子窄时组件库会把它们挤到名称的下一行 */
+#root .ant-form-item-row {
+  flex-wrap: nowrap;
+}
+
+#root .ant-form-item-control {
+  min-width: 0;
+}
+
+/* 多选的下拉框里，选中的项只是一串名字（设计稿）：没有标签的框、底色和叉，项之间隔 8。
+   组件库 6 的结构是 .ant-select-content 里一排 .ant-select-content-item（收不下的那个带 -rest） */
+#root .select-plain.ant-select-multiple .ant-select-content {
+  gap: 8px;
+}
+
+#root .select-plain.ant-select-multiple .ant-select-content-item {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  line-height: 22px;
+}
+
+/* 数字输入框后面的单位（"天"）：次要色 */
+#root .ant-input-number-suffix {
+  color: var(--color-fg-secondary);
+}
+
+/* 表单、信息表里名称后面不带冒号（设计稿没有） */
+#root .ant-form-item-label > label::after,
+#root .ant-descriptions-item-label::after {
+  display: none;
+}
+
+/* 标签在上的表单（参数配置的新增表单）：标签用 12 的次要色、和控件隔 2，字段行之间 12，才排得紧凑。
+   外面那一格的行高也收到 18：留 22 的话行框会比 18 高的标签多出 4 */
+#root .form-stacked .ant-form-item-label {
+  display: flex;
+  flex-direction: column;
+  line-height: 18px;
+}
+
+#root .form-stacked .ant-form-item-label > label {
+  height: auto;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--color-fg-secondary);
+}
+
+/* 字段行之间 12（参数配置的三行字段、最后一行到按钮之间都是 12） */
+#root .form-stacked .ant-form-item {
+  margin-bottom: 12px;
+}
+
+/* 行距收紧的横向表单（设备管理的新增表单）：字段行之间 12 */
+#root .form-compact .ant-form-item {
+  margin-bottom: 12px;
+}
+
+/* 标签离控件 12 的横向表单（设计稿里都是这样；组件库默认是标签后面 8）。标签的宽度写在各个表单的 labelCol 里 */
+#root .form-label-12 .ant-form-item-label > label {
+  padding-inline-end: 12px;
+}
+
+/* 内容只有开关的一行（状态策略的"启用离线判定"）：开关 20 高，这一行按标签的 22 高算，不占普通控件行的 36 */
+#root .ant-form-item.hug .ant-form-item-label > label,
+#root .ant-form-item.hug .ant-form-item-control,
+#root .ant-form-item.hug .ant-form-item-control-input {
+  height: auto;
+  min-height: 0;
+}
+
+/* 一行两个字段的表单（国网配置的三张表）：每一行自己是一个网格，行与行之间 12；字段自己不带下边距。
+   校验出错时说明文字挂在字段下面，这时补 12 的间距，别贴着下一行 */
+#root .form-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+#root .form-rows .ant-form-item {
+  margin-bottom: 0;
+}
+
+#root .form-rows .ant-form-item-with-help {
+  margin-bottom: 12px;
+}
+
+/* 只读的输入框（算出来的表计 ID、读设备才知道的传感器类型）：浅灰底，字还是正文色（设计稿） */
+#root input.ant-input.gw-readonly {
+  background: var(--color-alt);
+}
+
+/* 字段行之间 20 的表单（状态策略） */
+#root .form-gap-20 .ant-form-item {
+  margin-bottom: 20px;
+}
+
+#root .form-gap-20 .ant-form-item:last-child {
+  margin-bottom: 0;
+}

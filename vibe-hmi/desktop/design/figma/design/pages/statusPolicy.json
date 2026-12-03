@@ -1,0 +1,1905 @@
+{
+ "page": "页面",
+ "section": "05 状态策略",
+ "key": "P05_policy",
+ "cols": 1,
+ "frames": [
+  {
+   "name": "05_状态策略",
+   "note": "左边是表单(\"保存状态策略\"是主操作)，右边把策略翻译成四行一目了然的预览。改左边的数字，右边的标签和文字跟着变。两张卡撑满整页，内容从上往下排。",
+   "w": 1280,
+   "h": 800,
+   "layout": "none",
+   "fill": "color/bg",
+   "children": [
+    {
+     "layout": "horizontal",
+     "name": "页面",
+     "w": 1280,
+     "h": 800,
+     "x": 0,
+     "y": 0,
+     "children": [
+      {
+       "layout": "vertical",
+       "name": "侧栏",
+       "w": 240,
+       "h": "fill",
+       "fill": "color/surface",
+       "stroke": "color/border",
+       "strokeSides": "right",
+       "children": [
+        {
+         "layout": "horizontal",
+         "name": "品牌",
+         "w": "fill",
+         "padding": [
+          20,
+          20,
+          12,
+          20
+         ],
+         "children": [
+          {
+           "layout": "vertical",
+           "name": "名字",
+           "gap": 4,
+           "children": [
+            {
+             "type": "text",
+             "text": "多参量多协议系统",
+             "name": "产品名",
+             "style": "title"
+            },
+            {
+             "type": "text",
+             "text": "上位机 · v0.1.0",
+             "style": "caption",
+             "color": "color/text/secondary"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "layout": "vertical",
+         "name": "菜单",
+         "w": "fill",
+         "h": "fill",
+         "padding": [
+          0,
+          12
+         ],
+         "gap": 0,
+         "children": [
+          {
+           "layout": "horizontal",
+           "name": "分组/设备",
+           "w": "fill",
+           "padding": [
+            12,
+            12,
+            4,
+            12
+           ],
+           "children": [
+            {
+             "type": "text",
+             "text": "设备",
+             "style": "caption",
+             "color": "color/text/secondary"
+            }
+           ]
+          },
+          {
+           "layout": "horizontal",
+           "name": "菜单项/设备总览",
+           "w": "fill",
+           "h": 40,
+           "padding": [
+            0,
+            12
+           ],
+           "gap": 12,
+           "crossAlign": "center",
+           "fill": null,
+           "radius": "radius/sm",
+           "onClick": "01_设备总览",
+           "children": [
+            {
+             "type": "icon",
+             "name": "图标/grid",
+             "svg": "<rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\"/>",
+             "size": 20,
+             "color": "color/text/secondary"
+            },
+            {
+             "type": "text",
+             "text": "设备总览",
+             "style": "body",
+             "color": "color/text/secondary"
+            }
+           ]
+          },
+          {
+           "layout": "horizontal",
+           "name": "菜单项/设备管理",
+           "w": "fill",
+           "h": 40,
+           "padding": [
+            0,
+            12
+           ],
+           "gap": 12,
+           "crossAlign": "center",
+           "fill": null,
+           "radius": "radius/sm",
+           "onClick": "02_设备管理",
+           "children": [
+            {
+             "type": "icon",
+             "name": "图标/database",
+             "svg": "<ellipse cx=\"12\" cy=\"5\" rx=\"9\" ry=\"3\"/><path d=\"M3 5v14a9 3 0 0 0 18 0V5\"/><path d=\"M3 12a9 3 0 0 0 18 0\"/>",
+             "size": 20,
+             "color": "color/text/secondary"
+            },
+            {
+             "type": "text",
+             "text": "设备管理",
+             "style": "body",
+             "color": "color/text/secondary",
+             "grow": 1
+            },
+            {
+             "layout": "horizontal",
+             "name": "标签/3 台",
+             "h": 22,
+             "padding": [
+              0,
+              8
+             ],
+             "gap": 4,
+             "crossAlign": "center",
+             "fill": "color/surface/alt",
+             "radius": "radius/sm",
+             "children": [
+              {
+               "type": "text",
+               "text": "3 台",
+               "style": "caption",
+               "color": "color/text/secondary"
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "layout": "horizontal",
+           "name": "菜单项/串口连接",
+           "w": "fill",
+           "h": 40,
+           "padding": [
+            0,
+            12
+           ],
+           "gap": 12,
+           "crossAlign": "center",
+           "fill": null,
+           "radius": "radius/sm",
+           "onClick": "03_串口连接",
+           "children": [
+            {
+             "type": "icon",
+             "name": "图标/plug",
+             "svg": "<path d=\"M12 22v-5\"/><path d=\"M9 8V2\"/><path d=\"M15 8V2\"/><path d=\"M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z\"/>",
+             "size": 20,
+             "color": "color/text/secondary"
+            },
+            {
+             "type": "text",
+             "text": "串口连接",
+             "style": "body",
+             "color": "color/text/secondary",
+             "grow": 1
+            },
+            {
+             "layout": "horizontal",
+             "name": "标签/COM47",
+             "h": 22,
+             "padding": [
+              0,
+              8
+             ],
+             "gap": 4,
+             "crossAlign": "center",
+             "fill": "color/success/soft",
+             "radius": "radius/sm",
+             "children": [
+              {
+               "type": "text",
+               "text": "COM47",
+               "style": "caption",
+               "weight": "bold",
+               "color": "color/success"
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "layout": "horizontal",
+           "name": "菜单项/实时监控",
+           "w": "fill",
+           "h": 40,
+           "padding": [
+            0,
+            12
+           ],
+           "gap": 12,
+           "crossAlign": "center",
+           "fill": null,
+           "radius": "radius/sm",
+           "onClick": "04_实时监控",
+           "children": [
+            {
+             "type": "icon",
+             "name": "图标/chart",
+             "svg": "<path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"m19 9-5 5-4-4-3 3\"/>",
+             "size": 20,
+             "color": "color/text/secondary"
+            },
+            {
+             "type": "text",
+             "text": "实时监控",
+             "style": "body",
+             "color": "color/text/secondary",
+             "grow": 1
+            },
+            {
+             "layout": "horizontal",
+             "name": "标签/8 点",
+             "h": 22,
+             "padding": [
+              0,
+              8
+             ],
+             "gap": 4,
+             "crossAlign": "center",
+             "fill": "color/surface/alt",
+             "radius": "radius/sm",
+             "children": [
+              {
+               "type": "text",
+               "text": "8 点",
+               "style": "caption",
+               "color": "color/text/secondary"
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "layout": "horizontal",
+           "name": "菜单项/状态策略",
+           "w": "fill",
+           "h": 40,
+           "padding": [
+            0,
+            12
+           ],
+           "gap": 12,
+           "crossAlign": "center",
+           "fill": "color/primary/soft",
+           "radius": "radius/sm",
+           "onClick": "05_状态策略",
+           "children": [
+            {
+             "type": "icon",
+             "name": "图标/shield",
+             "svg": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1 1 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/><path d=\"m9 12 2 2 4-4\"/>",
+             "size": 20,
+             "color": "color/primary"
+            },
+            {
+             "type": "text",
+             "text": "状态策略",
+             "style": "body",
+             "weight": "bold",
+             "color": "color/primary",
+             "grow": 1
+            },
+            {
+             "layout": "horizontal",
+             "name": "标签/10 秒",
+             "h": 22,
+             "padding": [
+              0,
+              8
+             ],
+             "gap": 4,
+             "crossAlign": "center",
+             "fill": "color/surface/alt",
+             "radius": "radius/sm",
+             "children": [
+              {
+               "type": "text",
+               "text": "10 秒",
+               "style": "caption",
+               "color": "color/text/secondary"
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "layout": "horizontal",
+           "name": "菜单项/参数配置",
+           "w": "fill",
+           "h": 40,
+           "padding": [
+            0,
+            12
+           ],
+           "gap": 12,
+           "crossAlign": "center",
+           "fill": null,
+           "radius": "radius/sm",
+           "onClick": "06_参数配置",
+           "children": [
+            {
+             "type": "icon",
+             "name": "图标/sliders",
+             "svg": "<line x1=\"21\" x2=\"14\" y1=\"4\" y2=\"4\"/><line x1=\"10\" x2=\"3\" y1=\"4\" y2=\"4\"/><line x1=\"21\" x2=\"12\" y1=\"12\" y2=\"12\"/><line x1=\"8\" x2=\"3\" y1=\"12\" y2=\"12\"/><line x1=\"21\" x2=\"16\" y1=\"20\" y2=\"20\"/><line x1=\"12\" x2=\"3\" y1=\"20\" y2=\"20\"/><line x1=\"14\" x2=\"14\" y1=\"2\" y2=\"6\"/><line x1=\"8\" x2=\"8\" y1=\"10\" y2=\"14\"/><line x1=\"16\" x2=\"16\" y1=\"18\" y2=\"22\"/>",
+             "size": 20,
+             "color": "color/text/secondary"
+            },
+            {
+             "type": "text",
+             "text": "参数配置",
+             "style": "body",
+             "color": "color/text/secondary"
+            }
+           ]
+          },
+          {
+           "layout": "horizontal",
+           "name": "菜单项/国网配置",
+           "w": "fill",
+           "h": 40,
+           "padding": [
+            0,
+            12
+           ],
+           "gap": 12,
+           "crossAlign": "center",
+           "fill": null,
+           "radius": "radius/sm",
+           "onClick": "07_国网配置",
+           "children": [
+            {
+             "type": "icon",
+             "name": "图标/zap",
+             "svg": "<path d=\"M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z\"/>",
+             "size": 20,
+             "color": "color/text/secondary"
+            },
+            {
+             "type": "text",
+             "text": "国网配置",
+             "style": "body",
+             "color": "color/text/secondary"
+            }
+           ]
+          },
+          {
+           "layout": "horizontal",
+           "name": "分组/数据",
+           "w": "fill",
+           "padding": [
+            12,
+            12,
+            4,
+            12
+           ],
+           "children": [
+            {
+             "type": "text",
+             "text": "数据",
+             "style": "caption",
+             "color": "color/text/secondary"
+            }
+           ]
+          },
+          {
+           "layout": "horizontal",
+           "name": "菜单项/报警记录",
+           "w": "fill",
+           "h": 40,
+           "padding": [
+            0,
+            12
+           ],
+           "gap": 12,
+           "crossAlign": "center",
+           "fill": null,
+           "radius": "radius/sm",
+           "onClick": "08_报警记录",
+           "children": [
+            {
+             "type": "icon",
+             "name": "图标/bell",
+             "svg": "<path d=\"M10.268 21a2 2 0 0 0 3.464 0\"/><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\"/>",
+             "size": 20,
+             "color": "color/text/secondary"
+            },
+            {
+             "type": "text",
+             "text": "报警记录",
+             "style": "body",
+             "color": "color/text/secondary",
+             "grow": 1
+            },
+            {
+             "layout": "horizontal",
+             "name": "标签/2",
+             "h": 22,
+             "padding": [
+              0,
+              8
+             ],
+             "gap": 4,
+             "crossAlign": "center",
+             "fill": "color/warning/soft",
+             "radius": "radius/sm",
+             "children": [
+              {
+               "type": "text",
+               "text": "2",
+               "style": "caption",
+               "weight": "bold",
+               "color": "color/warning"
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "layout": "horizontal",
+           "name": "菜单项/历史数据",
+           "w": "fill",
+           "h": 40,
+           "padding": [
+            0,
+            12
+           ],
+           "gap": 12,
+           "crossAlign": "center",
+           "fill": null,
+           "radius": "radius/sm",
+           "onClick": "09_历史数据",
+           "children": [
+            {
+             "type": "icon",
+             "name": "图标/history",
+             "svg": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/><path d=\"M12 7v5l4 2\"/>",
+             "size": 20,
+             "color": "color/text/secondary"
+            },
+            {
+             "type": "text",
+             "text": "历史数据",
+             "style": "body",
+             "color": "color/text/secondary"
+            }
+           ]
+          },
+          {
+           "layout": "horizontal",
+           "name": "菜单项/系统设置",
+           "w": "fill",
+           "h": 40,
+           "padding": [
+            0,
+            12
+           ],
+           "gap": 12,
+           "crossAlign": "center",
+           "fill": null,
+           "radius": "radius/sm",
+           "onClick": "10_系统设置",
+           "children": [
+            {
+             "type": "icon",
+             "name": "图标/settings",
+             "svg": "<path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>",
+             "size": 20,
+             "color": "color/text/secondary"
+            },
+            {
+             "type": "text",
+             "text": "系统设置",
+             "style": "body",
+             "color": "color/text/secondary"
+            }
+           ]
+          },
+          {
+           "layout": "horizontal",
+           "name": "分组/AI",
+           "w": "fill",
+           "padding": [
+            12,
+            12,
+            4,
+            12
+           ],
+           "children": [
+            {
+             "type": "text",
+             "text": "AI",
+             "style": "caption",
+             "color": "color/text/secondary"
+            }
+           ]
+          },
+          {
+           "layout": "horizontal",
+           "name": "菜单项/AI 助手",
+           "w": "fill",
+           "h": 40,
+           "padding": [
+            0,
+            12
+           ],
+           "gap": 12,
+           "crossAlign": "center",
+           "fill": null,
+           "radius": "radius/sm",
+           "onClick": "11_AI 助手",
+           "children": [
+            {
+             "type": "icon",
+             "name": "图标/bot",
+             "svg": "<path d=\"M12 8V4H8\"/><rect width=\"16\" height=\"12\" x=\"4\" y=\"8\" rx=\"2\"/><path d=\"M2 14h2\"/><path d=\"M20 14h2\"/><path d=\"M15 13v2\"/><path d=\"M9 13v2\"/>",
+             "size": 20,
+             "color": "color/text/secondary"
+            },
+            {
+             "type": "text",
+             "text": "AI 助手",
+             "style": "body",
+             "color": "color/text/secondary"
+            }
+           ]
+          },
+          {
+           "layout": "horizontal",
+           "name": "菜单项/模型配置",
+           "w": "fill",
+           "h": 40,
+           "padding": [
+            0,
+            12
+           ],
+           "gap": 12,
+           "crossAlign": "center",
+           "fill": null,
+           "radius": "radius/sm",
+           "onClick": "12_模型配置",
+           "children": [
+            {
+             "type": "icon",
+             "name": "图标/link",
+             "svg": "<path d=\"M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71\"/><path d=\"M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71\"/>",
+             "size": 20,
+             "color": "color/text/secondary"
+            },
+            {
+             "type": "text",
+             "text": "模型配置",
+             "style": "body",
+             "color": "color/text/secondary",
+             "grow": 1
+            },
+            {
+             "layout": "horizontal",
+             "name": "标签/已配置",
+             "h": 22,
+             "padding": [
+              0,
+              8
+             ],
+             "gap": 4,
+             "crossAlign": "center",
+             "fill": "color/success/soft",
+             "radius": "radius/sm",
+             "children": [
+              {
+               "type": "text",
+               "text": "已配置",
+               "style": "caption",
+               "weight": "bold",
+               "color": "color/success"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "layout": "vertical",
+         "name": "时钟",
+         "w": "fill",
+         "padding": [
+          12,
+          20,
+          20,
+          20
+         ],
+         "gap": 2,
+         "children": [
+          {
+           "type": "text",
+           "text": "14:32:05",
+           "name": "时间",
+           "style": "value"
+          },
+          {
+           "type": "text",
+           "text": "2026-12-02 周二",
+           "style": "caption",
+           "color": "color/text/secondary"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "layout": "vertical",
+       "name": "主区",
+       "w": "fill",
+       "h": "fill",
+       "children": [
+        {
+         "layout": "horizontal",
+         "name": "顶栏",
+         "w": "fill",
+         "h": 56,
+         "padding": [
+          0,
+          24
+         ],
+         "gap": 12,
+         "align": "spaceBetween",
+         "crossAlign": "center",
+         "children": [
+          {
+           "layout": "horizontal",
+           "name": "图标按钮/收起菜单",
+           "w": 36,
+           "h": 36,
+           "align": "center",
+           "crossAlign": "center",
+           "fill": "color/surface",
+           "stroke": "color/border",
+           "radius": "radius/sm",
+           "children": [
+            {
+             "type": "icon",
+             "name": "图标/menuFold",
+             "svg": "<path d=\"M4 6h16\"/><path d=\"M4 18h16\"/><path d=\"m10 9-3 3 3 3\"/><path d=\"M13 12h7\"/>",
+             "size": 18,
+             "color": "color/text/secondary"
+            }
+           ]
+          },
+          {
+           "layout": "horizontal",
+           "name": "连接状态",
+           "h": 32,
+           "padding": [
+            0,
+            12
+           ],
+           "gap": 6,
+           "crossAlign": "center",
+           "fill": "color/success/soft",
+           "radius": 16,
+           "children": [
+            {
+             "type": "icon",
+             "name": "图标/circleCheck",
+             "svg": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m9 12 2 2 4-4\"/>",
+             "size": 16,
+             "color": "color/success"
+            },
+            {
+             "type": "text",
+             "text": "COM47 已连接",
+             "style": "caption",
+             "weight": "bold",
+             "color": "color/success"
+            }
+           ]
+          },
+          {
+           "type": "text",
+           "text": "8 数据位 · 无校验 · 1 停止位",
+           "style": "caption",
+           "color": "color/text/secondary"
+          },
+          {
+           "layout": "horizontal",
+           "name": "连接控件",
+           "gap": 8,
+           "crossAlign": "center",
+           "children": [
+            {
+             "layout": "horizontal",
+             "name": "串口",
+             "w": 124,
+             "h": 36,
+             "padding": [
+              0,
+              12
+             ],
+             "gap": 8,
+             "crossAlign": "center",
+             "fill": "color/surface",
+             "stroke": "color/border",
+             "radius": "radius/sm",
+             "children": [
+              {
+               "type": "text",
+               "text": "COM47",
+               "style": "body",
+               "color": "color/text/primary",
+               "grow": 1
+              },
+              {
+               "type": "icon",
+               "name": "图标/chevronDown",
+               "svg": "<path d=\"m6 9 6 6 6-6\"/>",
+               "size": 16,
+               "color": "color/text/secondary"
+              }
+             ]
+            },
+            {
+             "layout": "horizontal",
+             "name": "波特率",
+             "w": 96,
+             "h": 36,
+             "padding": [
+              0,
+              12
+             ],
+             "gap": 8,
+             "crossAlign": "center",
+             "fill": "color/surface",
+             "stroke": "color/border",
+             "radius": "radius/sm",
+             "children": [
+              {
+               "type": "text",
+               "text": "9600",
+               "style": "body",
+               "color": "color/text/primary",
+               "grow": 1
+              },
+              {
+               "type": "icon",
+               "name": "图标/chevronDown",
+               "svg": "<path d=\"m6 9 6 6 6-6\"/>",
+               "size": 16,
+               "color": "color/text/secondary"
+              }
+             ]
+            },
+            {
+             "layout": "horizontal",
+             "name": "图标按钮/串口设置",
+             "w": 36,
+             "h": 36,
+             "align": "center",
+             "crossAlign": "center",
+             "fill": "color/surface",
+             "stroke": "color/border",
+             "radius": "radius/sm",
+             "children": [
+              {
+               "type": "icon",
+               "name": "图标/sliders",
+               "svg": "<line x1=\"21\" x2=\"14\" y1=\"4\" y2=\"4\"/><line x1=\"10\" x2=\"3\" y1=\"4\" y2=\"4\"/><line x1=\"21\" x2=\"12\" y1=\"12\" y2=\"12\"/><line x1=\"8\" x2=\"3\" y1=\"12\" y2=\"12\"/><line x1=\"21\" x2=\"16\" y1=\"20\" y2=\"20\"/><line x1=\"12\" x2=\"3\" y1=\"20\" y2=\"20\"/><line x1=\"14\" x2=\"14\" y1=\"2\" y2=\"6\"/><line x1=\"8\" x2=\"8\" y1=\"10\" y2=\"14\"/><line x1=\"16\" x2=\"16\" y1=\"18\" y2=\"22\"/>",
+               "size": 18,
+               "color": "color/text/secondary"
+              }
+             ]
+            },
+            {
+             "layout": "horizontal",
+             "name": "按钮/断开",
+             "h": 36,
+             "padding": [
+              0,
+              16
+             ],
+             "gap": 8,
+             "crossAlign": "center",
+             "fill": "color/surface/alt",
+             "radius": "radius/sm",
+             "children": [
+              {
+               "type": "icon",
+               "name": "图标/unplug",
+               "svg": "<path d=\"m19 5 3-3\"/><path d=\"m2 22 3-3\"/><path d=\"M6.3 20.3a2.4 2.4 0 0 0 3.4 0L12 18l-6-6-2.3 2.3a2.4 2.4 0 0 0 0 3.4Z\"/><path d=\"M7.5 13.5 10 11\"/><path d=\"M10.5 16.5 13 14\"/><path d=\"m12 6 6 6 2.3-2.3a2.4 2.4 0 0 0 0-3.4l-2.6-2.6a2.4 2.4 0 0 0-3.4 0Z\"/>",
+               "size": 16,
+               "color": "color/text/primary"
+              },
+              {
+               "type": "text",
+               "text": "断开",
+               "style": "body",
+               "weight": "bold",
+               "color": "color/text/primary"
+              }
+             ]
+            },
+            {
+             "layout": "horizontal",
+             "name": "图标按钮/主题",
+             "w": 36,
+             "h": 36,
+             "align": "center",
+             "crossAlign": "center",
+             "fill": "color/surface",
+             "stroke": "color/border",
+             "radius": "radius/sm",
+             "children": [
+              {
+               "type": "icon",
+               "name": "图标/moon",
+               "svg": "<path d=\"M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z\"/>",
+               "size": 18,
+               "color": "color/text/secondary"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "layout": "vertical",
+         "name": "内容",
+         "w": "fill",
+         "h": "fill",
+         "padding": [
+          4,
+          24,
+          16,
+          24
+         ],
+         "gap": 16,
+         "scroll": true,
+         "children": [
+          {
+           "layout": "horizontal",
+           "name": "页头",
+           "w": "fill",
+           "align": "spaceBetween",
+           "crossAlign": "center",
+           "children": [
+            {
+             "layout": "vertical",
+             "name": "标题组",
+             "gap": 2,
+             "children": [
+              {
+               "type": "text",
+               "text": "状态策略",
+               "name": "页标题",
+               "style": "title"
+              },
+              {
+               "type": "text",
+               "text": "多久没通讯算离线、对哪些设备生效",
+               "style": "caption",
+               "color": "color/text/secondary"
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "layout": "horizontal",
+           "name": "两栏",
+           "w": "fill",
+           "h": "fill",
+           "gap": 16,
+           "children": [
+            {
+             "layout": "vertical",
+             "name": "卡片/离线判定策略",
+             "w": 520,
+             "h": "fill",
+             "padding": [
+              14,
+              20,
+              20,
+              20
+             ],
+             "gap": 20,
+             "fill": "color/surface",
+             "stroke": "color/border",
+             "radius": "radius/md",
+             "children": [
+              {
+               "layout": "horizontal",
+               "name": "卡头",
+               "w": "fill",
+               "align": "spaceBetween",
+               "crossAlign": "center",
+               "children": [
+                {
+                 "layout": "horizontal",
+                 "name": "标题组",
+                 "gap": 8,
+                 "crossAlign": "center",
+                 "children": [
+                  {
+                   "type": "text",
+                   "text": "离线判定策略",
+                   "name": "标题",
+                   "style": "body",
+                   "weight": "bold"
+                  }
+                 ]
+                },
+                {
+                 "layout": "horizontal",
+                 "name": "操作",
+                 "gap": 8,
+                 "crossAlign": "center",
+                 "children": [
+                  {
+                   "layout": "horizontal",
+                   "name": "按钮/恢复默认策略",
+                   "h": 32,
+                   "padding": [
+                    0,
+                    12
+                   ],
+                   "gap": 6,
+                   "crossAlign": "center",
+                   "fill": "color/surface/alt",
+                   "radius": "radius/sm",
+                   "children": [
+                    {
+                     "type": "icon",
+                     "name": "图标/refresh",
+                     "svg": "<path d=\"M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/>",
+                     "size": 14,
+                     "color": "color/text/primary"
+                    },
+                    {
+                     "type": "text",
+                     "text": "恢复默认策略",
+                     "style": "caption",
+                     "weight": "bold",
+                     "color": "color/text/primary"
+                    }
+                   ]
+                  },
+                  {
+                   "layout": "horizontal",
+                   "name": "按钮/保存状态策略",
+                   "h": 32,
+                   "padding": [
+                    0,
+                    12
+                   ],
+                   "gap": 6,
+                   "crossAlign": "center",
+                   "fill": "color/primary",
+                   "radius": "radius/sm",
+                   "children": [
+                    {
+                     "type": "icon",
+                     "name": "图标/save",
+                     "svg": "<path d=\"M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z\"/><path d=\"M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7\"/><path d=\"M7 3v4a1 1 0 0 0 1 1h7\"/>",
+                     "size": 14,
+                     "color": "color/on/primary"
+                    },
+                    {
+                     "type": "text",
+                     "text": "保存状态策略",
+                     "style": "caption",
+                     "weight": "bold",
+                     "color": "color/on/primary"
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "layout": "horizontal",
+               "name": "字段/启用离线判定",
+               "w": "fill",
+               "gap": 12,
+               "crossAlign": "center",
+               "children": [
+                {
+                 "type": "text",
+                 "text": "启用离线判定",
+                 "name": "标签",
+                 "style": "body",
+                 "w": 112
+                },
+                {
+                 "layout": "horizontal",
+                 "name": "开关",
+                 "w": 36,
+                 "h": 20,
+                 "padding": 2,
+                 "align": "end",
+                 "crossAlign": "center",
+                 "fill": "color/primary",
+                 "radius": 10,
+                 "children": [
+                  {
+                   "type": "rect",
+                   "name": "滑块",
+                   "w": 16,
+                   "h": 16,
+                   "radius": 8,
+                   "fill": "color/on/primary"
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "layout": "horizontal",
+               "name": "字段/无通讯超时",
+               "w": "fill",
+               "gap": 12,
+               "crossAlign": "center",
+               "children": [
+                {
+                 "type": "text",
+                 "text": "无通讯超时",
+                 "name": "标签",
+                 "style": "body",
+                 "w": 112
+                },
+                {
+                 "layout": "horizontal",
+                 "name": "超时",
+                 "gap": 8,
+                 "children": [
+                  {
+                   "layout": "horizontal",
+                   "name": "超时",
+                   "w": 110,
+                   "h": 36,
+                   "padding": [
+                    0,
+                    12
+                   ],
+                   "gap": 8,
+                   "crossAlign": "center",
+                   "fill": "color/surface",
+                   "stroke": "color/border",
+                   "strokeWeight": 1,
+                   "radius": "radius/sm",
+                   "children": [
+                    {
+                     "type": "text",
+                     "text": "10",
+                     "style": "body",
+                     "color": "color/text/primary",
+                     "grow": 1
+                    }
+                   ]
+                  },
+                  {
+                   "layout": "horizontal",
+                   "name": "时间单位",
+                   "w": 120,
+                   "h": 36,
+                   "padding": [
+                    0,
+                    12
+                   ],
+                   "gap": 8,
+                   "crossAlign": "center",
+                   "fill": "color/surface",
+                   "stroke": "color/border",
+                   "radius": "radius/sm",
+                   "children": [
+                    {
+                     "type": "text",
+                     "text": "秒",
+                     "style": "body",
+                     "color": "color/text/primary",
+                     "grow": 1
+                    },
+                    {
+                     "type": "icon",
+                     "name": "图标/chevronDown",
+                     "svg": "<path d=\"m6 9 6 6 6-6\"/>",
+                     "size": 16,
+                     "color": "color/text/secondary"
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "layout": "horizontal",
+               "name": "字段/作用范围",
+               "w": "fill",
+               "gap": 12,
+               "crossAlign": "center",
+               "children": [
+                {
+                 "type": "text",
+                 "text": "作用范围",
+                 "name": "标签",
+                 "style": "body",
+                 "w": 112
+                },
+                {
+                 "layout": "horizontal",
+                 "name": "作用范围",
+                 "w": 238,
+                 "h": 36,
+                 "padding": [
+                  0,
+                  12
+                 ],
+                 "gap": 8,
+                 "crossAlign": "center",
+                 "fill": "color/surface",
+                 "stroke": "color/border",
+                 "radius": "radius/sm",
+                 "children": [
+                  {
+                   "type": "text",
+                   "text": "全部设备",
+                   "style": "body",
+                   "color": "color/text/primary",
+                   "grow": 1
+                  },
+                  {
+                   "type": "icon",
+                   "name": "图标/chevronDown",
+                   "svg": "<path d=\"m6 9 6 6 6-6\"/>",
+                   "size": 16,
+                   "color": "color/text/secondary"
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "layout": "vertical",
+               "name": "判定说明",
+               "w": "fill",
+               "padding": 12,
+               "gap": 12,
+               "fill": "color/surface/alt",
+               "radius": "radius/sm",
+               "children": [
+                {
+                 "layout": "horizontal",
+                 "name": "信息/判定依据",
+                 "w": "fill",
+                 "gap": 12,
+                 "crossAlign": "center",
+                 "children": [
+                  {
+                   "type": "text",
+                   "text": "判定依据",
+                   "style": "body",
+                   "color": "color/text/secondary",
+                   "w": 104
+                  },
+                  {
+                   "type": "text",
+                   "text": "最后通讯时间超过阈值",
+                   "style": "body",
+                   "color": "color/text/primary",
+                   "grow": 1
+                  }
+                 ]
+                },
+                {
+                 "layout": "horizontal",
+                 "name": "信息/在线 → 离线",
+                 "w": "fill",
+                 "gap": 12,
+                 "crossAlign": "center",
+                 "children": [
+                  {
+                   "type": "text",
+                   "text": "在线 → 离线",
+                   "style": "body",
+                   "color": "color/text/secondary",
+                   "w": 104
+                  },
+                  {
+                   "type": "text",
+                   "text": "超过 10 秒无通讯",
+                   "style": "body",
+                   "color": "color/text/primary",
+                   "grow": 1
+                  }
+                 ]
+                },
+                {
+                 "layout": "horizontal",
+                 "name": "信息/告警 → 离线",
+                 "w": "fill",
+                 "gap": 12,
+                 "crossAlign": "center",
+                 "children": [
+                  {
+                   "type": "text",
+                   "text": "告警 → 离线",
+                   "style": "body",
+                   "color": "color/text/secondary",
+                   "w": 104
+                  },
+                  {
+                   "type": "text",
+                   "text": "超过 10 秒无通讯",
+                   "style": "body",
+                   "color": "color/text/primary",
+                   "grow": 1
+                  }
+                 ]
+                },
+                {
+                 "layout": "horizontal",
+                 "name": "信息/离线恢复",
+                 "w": "fill",
+                 "gap": 12,
+                 "crossAlign": "center",
+                 "children": [
+                  {
+                   "type": "text",
+                   "text": "离线恢复",
+                   "style": "body",
+                   "color": "color/text/secondary",
+                   "w": 104
+                  },
+                  {
+                   "type": "text",
+                   "text": "收到有效响应后恢复在线",
+                   "style": "body",
+                   "color": "color/text/primary",
+                   "grow": 1
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "layout": "vertical",
+             "name": "卡片/状态转换预览",
+             "w": "fill",
+             "h": "fill",
+             "padding": [
+              14,
+              20,
+              20,
+              20
+             ],
+             "gap": 20,
+             "fill": "color/surface",
+             "stroke": "color/border",
+             "radius": "radius/md",
+             "children": [
+              {
+               "layout": "horizontal",
+               "name": "卡头",
+               "w": "fill",
+               "align": "spaceBetween",
+               "crossAlign": "center",
+               "children": [
+                {
+                 "layout": "horizontal",
+                 "name": "标题组",
+                 "gap": 8,
+                 "crossAlign": "center",
+                 "children": [
+                  {
+                   "type": "text",
+                   "text": "状态转换预览",
+                   "name": "标题",
+                   "style": "body",
+                   "weight": "bold"
+                  },
+                  {
+                   "layout": "horizontal",
+                   "name": "标签/10 秒",
+                   "h": 22,
+                   "padding": [
+                    0,
+                    8
+                   ],
+                   "gap": 4,
+                   "crossAlign": "center",
+                   "fill": "color/warning/soft",
+                   "radius": "radius/sm",
+                   "children": [
+                    {
+                     "type": "text",
+                     "text": "10 秒",
+                     "style": "caption",
+                     "weight": "bold",
+                     "color": "color/warning"
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "layout": "vertical",
+               "name": "表格",
+               "w": "fill",
+               "gap": 0,
+               "children": [
+                {
+                 "layout": "horizontal",
+                 "name": "表头",
+                 "w": "fill",
+                 "fill": "color/surface/alt",
+                 "radius": "radius/sm",
+                 "children": [
+                  {
+                   "layout": "horizontal",
+                   "name": "表头/当前状态",
+                   "w": 104,
+                   "h": 36,
+                   "padding": [
+                    0,
+                    12
+                   ],
+                   "align": "start",
+                   "crossAlign": "center",
+                   "grow": 0,
+                   "children": [
+                    {
+                     "type": "text",
+                     "text": "当前状态",
+                     "style": "caption",
+                     "weight": "bold",
+                     "color": "color/text/secondary",
+                     "align": "left",
+                     "grow": 0
+                    }
+                   ]
+                  },
+                  {
+                   "layout": "horizontal",
+                   "name": "表头/条件",
+                   "h": 36,
+                   "padding": [
+                    0,
+                    12
+                   ],
+                   "align": "start",
+                   "crossAlign": "center",
+                   "grow": 1,
+                   "children": [
+                    {
+                     "type": "text",
+                     "text": "条件",
+                     "style": "caption",
+                     "weight": "bold",
+                     "color": "color/text/secondary",
+                     "align": "left",
+                     "grow": 1
+                    }
+                   ]
+                  },
+                  {
+                   "layout": "horizontal",
+                   "name": "表头/设备总览显示",
+                   "w": 124,
+                   "h": 36,
+                   "padding": [
+                    0,
+                    12
+                   ],
+                   "align": "start",
+                   "crossAlign": "center",
+                   "grow": 0,
+                   "children": [
+                    {
+                     "type": "text",
+                     "text": "设备总览显示",
+                     "style": "caption",
+                     "weight": "bold",
+                     "color": "color/text/secondary",
+                     "align": "left",
+                     "grow": 0
+                    }
+                   ]
+                  }
+                 ]
+                },
+                {
+                 "layout": "horizontal",
+                 "name": "行/1",
+                 "w": "fill",
+                 "fill": null,
+                 "stroke": "color/border",
+                 "strokeSides": "bottom",
+                 "children": [
+                  {
+                   "layout": "horizontal",
+                   "name": "单元格",
+                   "w": 104,
+                   "h": 48,
+                   "padding": [
+                    0,
+                    12
+                   ],
+                   "align": "start",
+                   "crossAlign": "center",
+                   "grow": 0,
+                   "children": [
+                    {
+                     "layout": "horizontal",
+                     "name": "标签/在线",
+                     "h": 22,
+                     "padding": [
+                      0,
+                      8
+                     ],
+                     "gap": 4,
+                     "crossAlign": "center",
+                     "fill": "color/success/soft",
+                     "radius": "radius/sm",
+                     "children": [
+                      {
+                       "type": "text",
+                       "text": "在线",
+                       "style": "caption",
+                       "weight": "bold",
+                       "color": "color/success"
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  {
+                   "layout": "horizontal",
+                   "name": "单元格",
+                   "h": 48,
+                   "padding": [
+                    0,
+                    12
+                   ],
+                   "align": "start",
+                   "crossAlign": "center",
+                   "grow": 1,
+                   "children": [
+                    {
+                     "type": "text",
+                     "text": "10 秒 内有通讯",
+                     "style": "caption",
+                     "color": "color/text/primary",
+                     "align": "left",
+                     "grow": 1
+                    }
+                   ]
+                  },
+                  {
+                   "layout": "horizontal",
+                   "name": "单元格",
+                   "w": 124,
+                   "h": 48,
+                   "padding": [
+                    0,
+                    12
+                   ],
+                   "align": "start",
+                   "crossAlign": "center",
+                   "grow": 0,
+                   "children": [
+                    {
+                     "layout": "horizontal",
+                     "name": "标签/在线",
+                     "h": 22,
+                     "padding": [
+                      0,
+                      8
+                     ],
+                     "gap": 4,
+                     "crossAlign": "center",
+                     "fill": "color/success/soft",
+                     "radius": "radius/sm",
+                     "children": [
+                      {
+                       "type": "text",
+                       "text": "在线",
+                       "style": "caption",
+                       "weight": "bold",
+                       "color": "color/success"
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                },
+                {
+                 "layout": "horizontal",
+                 "name": "行/2",
+                 "w": "fill",
+                 "fill": null,
+                 "stroke": "color/border",
+                 "strokeSides": "bottom",
+                 "children": [
+                  {
+                   "layout": "horizontal",
+                   "name": "单元格",
+                   "w": 104,
+                   "h": 48,
+                   "padding": [
+                    0,
+                    12
+                   ],
+                   "align": "start",
+                   "crossAlign": "center",
+                   "grow": 0,
+                   "children": [
+                    {
+                     "layout": "horizontal",
+                     "name": "标签/在线",
+                     "h": 22,
+                     "padding": [
+                      0,
+                      8
+                     ],
+                     "gap": 4,
+                     "crossAlign": "center",
+                     "fill": "color/success/soft",
+                     "radius": "radius/sm",
+                     "children": [
+                      {
+                       "type": "text",
+                       "text": "在线",
+                       "style": "caption",
+                       "weight": "bold",
+                       "color": "color/success"
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  {
+                   "layout": "horizontal",
+                   "name": "单元格",
+                   "h": 48,
+                   "padding": [
+                    0,
+                    12
+                   ],
+                   "align": "start",
+                   "crossAlign": "center",
+                   "grow": 1,
+                   "children": [
+                    {
+                     "type": "text",
+                     "text": "超过 10 秒无通讯",
+                     "style": "caption",
+                     "color": "color/text/primary",
+                     "align": "left",
+                     "grow": 1
+                    }
+                   ]
+                  },
+                  {
+                   "layout": "horizontal",
+                   "name": "单元格",
+                   "w": 124,
+                   "h": 48,
+                   "padding": [
+                    0,
+                    12
+                   ],
+                   "align": "start",
+                   "crossAlign": "center",
+                   "grow": 0,
+                   "children": [
+                    {
+                     "layout": "horizontal",
+                     "name": "标签/离线",
+                     "h": 22,
+                     "padding": [
+                      0,
+                      8
+                     ],
+                     "gap": 4,
+                     "crossAlign": "center",
+                     "fill": "color/surface/alt",
+                     "radius": "radius/sm",
+                     "children": [
+                      {
+                       "type": "text",
+                       "text": "离线",
+                       "style": "caption",
+                       "color": "color/text/secondary"
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                },
+                {
+                 "layout": "horizontal",
+                 "name": "行/3",
+                 "w": "fill",
+                 "fill": null,
+                 "stroke": "color/border",
+                 "strokeSides": "bottom",
+                 "children": [
+                  {
+                   "layout": "horizontal",
+                   "name": "单元格",
+                   "w": 104,
+                   "h": 48,
+                   "padding": [
+                    0,
+                    12
+                   ],
+                   "align": "start",
+                   "crossAlign": "center",
+                   "grow": 0,
+                   "children": [
+                    {
+                     "layout": "horizontal",
+                     "name": "标签/告警",
+                     "h": 22,
+                     "padding": [
+                      0,
+                      8
+                     ],
+                     "gap": 4,
+                     "crossAlign": "center",
+                     "fill": "color/warning/soft",
+                     "radius": "radius/sm",
+                     "children": [
+                      {
+                       "type": "text",
+                       "text": "告警",
+                       "style": "caption",
+                       "weight": "bold",
+                       "color": "color/warning"
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  {
+                   "layout": "horizontal",
+                   "name": "单元格",
+                   "h": 48,
+                   "padding": [
+                    0,
+                    12
+                   ],
+                   "align": "start",
+                   "crossAlign": "center",
+                   "grow": 1,
+                   "children": [
+                    {
+                     "type": "text",
+                     "text": "10 秒 内有通讯",
+                     "style": "caption",
+                     "color": "color/text/primary",
+                     "align": "left",
+                     "grow": 1
+                    }
+                   ]
+                  },
+                  {
+                   "layout": "horizontal",
+                   "name": "单元格",
+                   "w": 124,
+                   "h": 48,
+                   "padding": [
+                    0,
+                    12
+                   ],
+                   "align": "start",
+                   "crossAlign": "center",
+                   "grow": 0,
+                   "children": [
+                    {
+                     "layout": "horizontal",
+                     "name": "标签/告警",
+                     "h": 22,
+                     "padding": [
+                      0,
+                      8
+                     ],
+                     "gap": 4,
+                     "crossAlign": "center",
+                     "fill": "color/warning/soft",
+                     "radius": "radius/sm",
+                     "children": [
+                      {
+                       "type": "text",
+                       "text": "告警",
+                       "style": "caption",
+                       "weight": "bold",
+                       "color": "color/warning"
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                },
+                {
+                 "layout": "horizontal",
+                 "name": "行/4",
+                 "w": "fill",
+                 "fill": null,
+                 "stroke": null,
+                 "strokeSides": "bottom",
+                 "children": [
+                  {
+                   "layout": "horizontal",
+                   "name": "单元格",
+                   "w": 104,
+                   "h": 48,
+                   "padding": [
+                    0,
+                    12
+                   ],
+                   "align": "start",
+                   "crossAlign": "center",
+                   "grow": 0,
+                   "children": [
+                    {
+                     "layout": "horizontal",
+                     "name": "标签/告警",
+                     "h": 22,
+                     "padding": [
+                      0,
+                      8
+                     ],
+                     "gap": 4,
+                     "crossAlign": "center",
+                     "fill": "color/warning/soft",
+                     "radius": "radius/sm",
+                     "children": [
+                      {
+                       "type": "text",
+                       "text": "告警",
+                       "style": "caption",
+                       "weight": "bold",
+                       "color": "color/warning"
+                      }
+                     ]
+                    }
+                   ]
+                  },
+                  {
+                   "layout": "horizontal",
+                   "name": "单元格",
+                   "h": 48,
+                   "padding": [
+                    0,
+                    12
+                   ],
+                   "align": "start",
+                   "crossAlign": "center",
+                   "grow": 1,
+                   "children": [
+                    {
+                     "type": "text",
+                     "text": "超过 10 秒无通讯",
+                     "style": "caption",
+                     "color": "color/text/primary",
+                     "align": "left",
+                     "grow": 1
+                    }
+                   ]
+                  },
+                  {
+                   "layout": "horizontal",
+                   "name": "单元格",
+                   "w": 124,
+                   "h": 48,
+                   "padding": [
+                    0,
+                    12
+                   ],
+                   "align": "start",
+                   "crossAlign": "center",
+                   "grow": 0,
+                   "children": [
+                    {
+                     "layout": "horizontal",
+                     "name": "标签/离线",
+                     "h": 22,
+                     "padding": [
+                      0,
+                      8
+                     ],
+                     "gap": 4,
+                     "crossAlign": "center",
+                     "fill": "color/surface/alt",
+                     "radius": "radius/sm",
+                     "children": [
+                      {
+                       "type": "text",
+                       "text": "离线",
+                       "style": "caption",
+                       "color": "color/text/secondary"
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "layout": "vertical",
+               "name": "说明",
+               "w": "fill",
+               "padding": 12,
+               "gap": 4,
+               "fill": "color/surface/alt",
+               "radius": "radius/sm",
+               "children": [
+                {
+                 "type": "text",
+                 "text": "作用范围：全部设备",
+                 "style": "body",
+                 "weight": "bold"
+                },
+                {
+                 "type": "text",
+                 "text": "关掉\"启用离线判定\"后，设备不再因为没通讯而变成离线；报警的判定不受影响。",
+                 "style": "caption",
+                 "color": "color/text/secondary",
+                 "w": 360
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

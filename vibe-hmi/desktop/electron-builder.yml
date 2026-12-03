@@ -1,0 +1,61 @@
+# electron-builder 的配置：把 desktop/out 里打好的界面和 PyInstaller 打好的后台打成安装包。
+# 完整的打包流程（界面 → 后台 → 这里 → 便携 zip）在 scripts/pack.mjs 里，平时不用直接调 electron-builder。
+# 字段含义见 https://www.electron.build/configuration
+
+appId: com.vibehmi.desktop
+productName: vibe-hmi
+
+directories:
+  # 产物都放这里（不入库）
+  output: dist-electron
+  # 图标等打包资源所在的目录
+  buildResources: packaging
+
+# 界面和主进程的构建产物。界面上用的包（组件库、图表库……）构建时已经打进 out/，主进程和预加载没有运行时依赖，
+# 所以整个 node_modules 都不用带：不带的话包小 100 MB 左右
+files:
+  - out/**
+  - package.json
+  - "!node_modules/**/*"
+
+extraResources:
+  # PyInstaller 打好的后台（scripts/pack.mjs 先把它打到 build/backend 下）
+  - from: build/backend/vibe-hmi-backend
+    to: backend/vibe-hmi-backend
+  # 随包带的配置：第一次运行时铺到数据目录的 config/ 里（见 src/main/index.ts 的 seedConfig）。
+  # config/ 整个目录不入库，所以这里不会把本机的配置带进仓库，只会带进打出来的包
+  - from: ../config
+    to: config-defaults
+    filter:
+      - "*.json"
+
+# 只留中文和英文的语言包
+electronLanguages:
+  - zh-CN
+  - en-US
+
+# 没有原生模块，不用重新编译
+npmRebuild: false
+
+win:
+  # 安装程序的目标机：64 位 Windows
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: packaging/icon.ico
+  artifactName: vibe-hmi-setup-${version}.${ext}
+
+nsis:
+  # 引导式安装（能选安装目录），装到当前用户下（不需要管理员权限）
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  installerLanguages:
+    - zh_CN
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: vibe-hmi
+  # 卸载时不删用户数据目录
+  deleteAppDataOnUninstall: false
+  runAfterFinish: true

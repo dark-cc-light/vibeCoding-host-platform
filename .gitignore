@@ -239,3 +239,16 @@ vibe-hmi/config/model_config.json
 
 # 调试回路（卡死/泄漏复现工具，本地保留不提交）
 vibe-hmi/.debug/
+
+# Electron 桌面界面（vibe-hmi/desktop）的依赖和构建产物
+vibe-hmi/desktop/node_modules/
+vibe-hmi/desktop/out/
+# 打包产物（安装包、便携 zip）：里面带着 model_config.json，含 API Key，绝对不能入库
+vibe-hmi/desktop/dist-electron/
+
+# 上位机设计稿生成出来、推给 Figma 的中间产物和截图
+vibe-hmi/desktop/design/figma/out/
+# 上面通用的 build/、lib/、*.spec 规则误伤了下面两个，这里放行：
+# renderer 的源码目录 lib/，和打包后台用的 PyInstaller 配置 backend.spec
+!vibe-hmi/desktop/src/renderer/src/lib/
+!vibe-hmi/desktop/packaging/backend.spec

@@ -1,0 +1,1095 @@
+{
+  "$meta": {
+    "name": "vibe-hmi 桌面界面的对比度校验结果",
+    "source": "由 design/check_tokens.py 生成，不要手改；每对的文字和底色都是生成时的真实值",
+    "standard": "WCAG 2.1 AA，普通文字不低于 4.5:1",
+    "antd": "6.7.2"
+  },
+  "pairs": {
+    "light": [
+      {
+        "note": "正文（样式表的变量）在 page 上",
+        "text": "--color-fg",
+        "background": "--color-page",
+        "text_hex": "#1f2430",
+        "background_hex": "#f2f4f7",
+        "ratio": 14.08,
+        "ok": true
+      },
+      {
+        "note": "正文（组件库的令牌）在 page 上",
+        "text": "ant:colorText",
+        "background": "ant:colorBgLayout",
+        "text_hex": "#1f2430",
+        "background_hex": "#f2f4f7",
+        "ratio": 14.08,
+        "ok": true
+      },
+      {
+        "note": "正文（样式表的变量）在 surface 上",
+        "text": "--color-fg",
+        "background": "--color-surface",
+        "text_hex": "#1f2430",
+        "background_hex": "#ffffff",
+        "ratio": 15.52,
+        "ok": true
+      },
+      {
+        "note": "正文（组件库的令牌）在 surface 上",
+        "text": "ant:colorText",
+        "background": "ant:colorBgContainer",
+        "text_hex": "#1f2430",
+        "background_hex": "#ffffff",
+        "ratio": 15.52,
+        "ok": true
+      },
+      {
+        "note": "正文（样式表的变量）在 alt 上",
+        "text": "--color-fg",
+        "background": "--color-alt",
+        "text_hex": "#1f2430",
+        "background_hex": "#e9edf2",
+        "ratio": 13.2,
+        "ok": true
+      },
+      {
+        "note": "正文（组件库的令牌）在 alt 上",
+        "text": "ant:colorText",
+        "background": "ant:colorFillAlter",
+        "text_hex": "#1f2430",
+        "background_hex": "#e9edf2",
+        "ratio": 13.2,
+        "ok": true
+      },
+      {
+        "note": "次要文字（样式表的变量）在 page 上",
+        "text": "--color-fg-secondary",
+        "background": "--color-page",
+        "text_hex": "#5a6270",
+        "background_hex": "#f2f4f7",
+        "ratio": 5.58,
+        "ok": true
+      },
+      {
+        "note": "次要文字（组件库的令牌）在 page 上",
+        "text": "ant:colorTextSecondary",
+        "background": "ant:colorBgLayout",
+        "text_hex": "#5a6270",
+        "background_hex": "#f2f4f7",
+        "ratio": 5.58,
+        "ok": true
+      },
+      {
+        "note": "次要文字（样式表的变量）在 surface 上",
+        "text": "--color-fg-secondary",
+        "background": "--color-surface",
+        "text_hex": "#5a6270",
+        "background_hex": "#ffffff",
+        "ratio": 6.15,
+        "ok": true
+      },
+      {
+        "note": "次要文字（组件库的令牌）在 surface 上",
+        "text": "ant:colorTextSecondary",
+        "background": "ant:colorBgContainer",
+        "text_hex": "#5a6270",
+        "background_hex": "#ffffff",
+        "ratio": 6.15,
+        "ok": true
+      },
+      {
+        "note": "次要文字（样式表的变量）在 alt 上",
+        "text": "--color-fg-secondary",
+        "background": "--color-alt",
+        "text_hex": "#5a6270",
+        "background_hex": "#e9edf2",
+        "ratio": 5.23,
+        "ok": true
+      },
+      {
+        "note": "次要文字（组件库的令牌）在 alt 上",
+        "text": "ant:colorTextSecondary",
+        "background": "ant:colorFillAlter",
+        "text_hex": "#5a6270",
+        "background_hex": "#e9edf2",
+        "ratio": 5.23,
+        "ok": true
+      },
+      {
+        "note": "第三级文字（占位提示、更弱的说明）（样式表的变量）在 surface 上",
+        "text": "--color-fg-muted",
+        "background": "--color-surface",
+        "text_hex": "#5a6270",
+        "background_hex": "#ffffff",
+        "ratio": 6.15,
+        "ok": true
+      },
+      {
+        "note": "第三级文字（占位提示、更弱的说明）（组件库的令牌）在 surface 上",
+        "text": "ant:colorTextTertiary",
+        "background": "ant:colorBgContainer",
+        "text_hex": "#5a6270",
+        "background_hex": "#ffffff",
+        "ratio": 6.15,
+        "ok": true
+      },
+      {
+        "note": "导航栏底部的日期、品牌名下面的一行",
+        "text": "--color-fg-secondary",
+        "background": "--color-surface",
+        "text_hex": "#5a6270",
+        "background_hex": "#ffffff",
+        "ratio": 6.15,
+        "ok": true
+      },
+      {
+        "note": "顶栏里「串口参数」的说明",
+        "text": "--color-fg-secondary",
+        "background": "--color-surface",
+        "text_hex": "#5a6270",
+        "background_hex": "#ffffff",
+        "ratio": 6.15,
+        "ok": true
+      },
+      {
+        "note": "读数的名字、单位、状态行",
+        "text": "--color-fg-secondary",
+        "background": "--color-surface",
+        "text_hex": "#5a6270",
+        "background_hex": "#ffffff",
+        "ratio": 6.15,
+        "ok": true
+      },
+      {
+        "note": "读数读取失败的原因",
+        "text": "--color-danger",
+        "background": "--color-surface",
+        "text_hex": "#d92127",
+        "background_hex": "#ffffff",
+        "ratio": 5.0,
+        "ok": true
+      },
+      {
+        "note": "指标卡的说明行",
+        "text": "--color-fg-secondary",
+        "background": "--color-surface",
+        "text_hex": "#5a6270",
+        "background_hex": "#ffffff",
+        "ratio": 6.15,
+        "ok": true
+      },
+      {
+        "note": "已连接的状态胶囊",
+        "text": "--color-success",
+        "background": "--color-success-soft",
+        "text_hex": "#17753a",
+        "background_hex": "#e6f4ea",
+        "ratio": 5.08,
+        "ok": true
+      },
+      {
+        "note": "未连接的状态胶囊",
+        "text": "--color-warning",
+        "background": "--color-warning-soft",
+        "text_hex": "#995200",
+        "background_hex": "#fff3e0",
+        "ratio": 5.38,
+        "ok": true
+      },
+      {
+        "note": "终端里的时间戳、诊断信息",
+        "text": "--color-fg-secondary",
+        "background": "--color-alt",
+        "text_hex": "#5a6270",
+        "background_hex": "#e9edf2",
+        "ratio": 5.23,
+        "ok": true
+      },
+      {
+        "note": "终端里的提示行",
+        "text": "--color-fg",
+        "background": "--color-alt",
+        "text_hex": "#1f2430",
+        "background_hex": "#e9edf2",
+        "ratio": 13.2,
+        "ok": true
+      },
+      {
+        "note": "接收的报文",
+        "text": "--color-rx",
+        "background": "--color-alt",
+        "text_hex": "#17753a",
+        "background_hex": "#e9edf2",
+        "ratio": 4.9,
+        "ok": true
+      },
+      {
+        "note": "发出的报文",
+        "text": "--color-tx",
+        "background": "--color-alt",
+        "text_hex": "#0b62a6",
+        "background_hex": "#e9edf2",
+        "ratio": 5.39,
+        "ok": true
+      },
+      {
+        "note": "终端里的警告",
+        "text": "ant:colorErrorText",
+        "background": "--color-alt",
+        "text_hex": "#d92127",
+        "background_hex": "#e9edf2",
+        "ratio": 4.26,
+        "ok": false,
+        "accepted": "设计稿的警告色压在浅灰的终端底上，4.26:1；照设计稿（2026-12-03）"
+      },
+      {
+        "note": "说明框里的正文",
+        "text": "--color-fg",
+        "background": "--color-alt",
+        "text_hex": "#1f2430",
+        "background_hex": "#e9edf2",
+        "ratio": 13.2,
+        "ok": true
+      },
+      {
+        "note": "报文流水里的十六进制",
+        "text": "--color-fg",
+        "background": "--color-alt",
+        "text_hex": "#1f2430",
+        "background_hex": "#e9edf2",
+        "ratio": 13.2,
+        "ok": true
+      },
+      {
+        "note": "占位提示 在 输入框上",
+        "text": "ant:colorTextPlaceholder",
+        "background": "ant:colorBgContainer",
+        "text_hex": "#5a6270",
+        "background_hex": "#ffffff",
+        "ratio": 6.15,
+        "ok": true
+      },
+      {
+        "note": "表头的字",
+        "text": "ant:Table.headerColor",
+        "background": "ant:Table.headerBg",
+        "text_hex": "#5a6270",
+        "background_hex": "#e9edf2",
+        "ratio": 5.23,
+        "ok": true
+      },
+      {
+        "note": "次要按钮的字",
+        "text": "ant:Button.defaultColor",
+        "background": "ant:Button.defaultBg",
+        "text_hex": "#1f2430",
+        "background_hex": "#e9edf2",
+        "ratio": 13.2,
+        "ok": true
+      },
+      {
+        "note": "次要按钮悬停时的字",
+        "text": "ant:Button.defaultColor",
+        "background": "ant:Button.defaultHoverBg",
+        "text_hex": "#1f2430",
+        "background_hex": "#dde3ea",
+        "ratio": 12.01,
+        "ok": true
+      },
+      {
+        "note": "次要按钮按下时的字",
+        "text": "ant:Button.defaultColor",
+        "background": "ant:Button.defaultActiveBg",
+        "text_hex": "#1f2430",
+        "background_hex": "#c3cad4",
+        "ratio": 9.4,
+        "ok": true
+      },
+      {
+        "note": "主按钮的字",
+        "text": "ant:Button.primaryColor",
+        "background": "ant:colorPrimary",
+        "text_hex": "#ffffff",
+        "background_hex": "#0b62a6",
+        "ratio": 6.34,
+        "ok": true
+      },
+      {
+        "note": "主按钮悬停时的字",
+        "text": "ant:Button.primaryColor",
+        "background": "ant:colorPrimaryHover",
+        "text_hex": "#ffffff",
+        "background_hex": "#1769b8",
+        "ratio": 5.6,
+        "ok": true
+      },
+      {
+        "note": "主按钮按下时的字",
+        "text": "ant:Button.primaryColor",
+        "background": "ant:colorPrimaryActive",
+        "text_hex": "#ffffff",
+        "background_hex": "#084c84",
+        "ratio": 8.83,
+        "ok": true
+      },
+      {
+        "note": "勾选框的对勾、单选按钮的圆点",
+        "text": "--color-on-primary",
+        "background": "ant:colorPrimary",
+        "text_hex": "#ffffff",
+        "background_hex": "#0b62a6",
+        "ratio": 6.34,
+        "ok": true
+      },
+      {
+        "note": "开关打开后的把手",
+        "text": "ant:Switch.handleBg",
+        "background": "ant:colorPrimary",
+        "text_hex": "#ffffff",
+        "background_hex": "#0b62a6",
+        "ratio": 6.34,
+        "ok": true
+      },
+      {
+        "note": "按钮样式的单选选中后的字",
+        "text": "ant:Radio.buttonSolidCheckedColor",
+        "background": "ant:colorPrimary",
+        "text_hex": "#ffffff",
+        "background_hex": "#0b62a6",
+        "ratio": 6.34,
+        "ok": true
+      },
+      {
+        "note": "选中的菜单项文字",
+        "text": "--color-primary",
+        "background": "--color-primary-soft",
+        "text_hex": "#0b62a6",
+        "background_hex": "#e3eef8",
+        "ratio": 5.39,
+        "ok": true
+      },
+      {
+        "note": "菜单项的文字、分组名",
+        "text": "--color-fg-secondary",
+        "background": "--color-surface",
+        "text_hex": "#5a6270",
+        "background_hex": "#ffffff",
+        "ratio": 6.15,
+        "ok": true
+      },
+      {
+        "note": "菜单项悬停时的文字",
+        "text": "--color-fg-secondary",
+        "background": "--color-page",
+        "text_hex": "#5a6270",
+        "background_hex": "#f2f4f7",
+        "ratio": 5.58,
+        "ok": true
+      },
+      {
+        "note": "页签选中时的文字",
+        "text": "ant:Tabs.itemSelectedColor",
+        "background": "--color-surface",
+        "text_hex": "#0b62a6",
+        "background_hex": "#ffffff",
+        "ratio": 6.34,
+        "ok": true
+      },
+      {
+        "note": "页签没选中时的文字",
+        "text": "ant:colorText",
+        "background": "ant:colorFillAlter",
+        "text_hex": "#1f2430",
+        "background_hex": "#e9edf2",
+        "ratio": 13.2,
+        "ok": true
+      },
+      {
+        "note": "页签悬停时的文字",
+        "text": "ant:Tabs.itemHoverColor",
+        "background": "ant:colorFillAlter",
+        "text_hex": "#1f2430",
+        "background_hex": "#e9edf2",
+        "ratio": 13.2,
+        "ok": true
+      },
+      {
+        "note": "分段控件没选中时的文字",
+        "text": "ant:colorText",
+        "background": "ant:Segmented.trackBg",
+        "text_hex": "#1f2430",
+        "background_hex": "#e9edf2",
+        "ratio": 13.2,
+        "ok": true
+      },
+      {
+        "note": "信息表的名称",
+        "text": "ant:Descriptions.titleColor",
+        "background": "ant:colorBgContainer",
+        "text_hex": "#5a6270",
+        "background_hex": "#ffffff",
+        "ratio": 6.15,
+        "ok": true
+      },
+      {
+        "note": "信息表的值",
+        "text": "ant:Descriptions.contentColor",
+        "background": "ant:colorBgContainer",
+        "text_hex": "#1f2430",
+        "background_hex": "#ffffff",
+        "ratio": 15.52,
+        "ok": true
+      },
+      {
+        "note": "普通标签的字",
+        "text": "ant:Tag.defaultColor",
+        "background": "ant:Tag.defaultBg",
+        "text_hex": "#5a6270",
+        "background_hex": "#e9edf2",
+        "ratio": 5.23,
+        "ok": true
+      },
+      {
+        "note": "文字样式的危险按钮的字",
+        "text": "ant:colorErrorText",
+        "background": "ant:colorBgContainer",
+        "text_hex": "#d92127",
+        "background_hex": "#ffffff",
+        "ratio": 5.0,
+        "ok": true
+      },
+      {
+        "note": "成功的状态标签的字",
+        "text": "ant:colorSuccessText",
+        "background": "ant:colorSuccessBg",
+        "text_hex": "#17753a",
+        "background_hex": "#e6f4ea",
+        "ratio": 5.08,
+        "ok": true
+      },
+      {
+        "note": "警告的状态标签的字",
+        "text": "ant:colorWarningText",
+        "background": "ant:colorWarningBg",
+        "text_hex": "#995200",
+        "background_hex": "#fff3e0",
+        "ratio": 5.38,
+        "ok": true
+      },
+      {
+        "note": "错误的状态标签的字",
+        "text": "ant:colorErrorText",
+        "background": "ant:colorErrorBg",
+        "text_hex": "#d92127",
+        "background_hex": "#fef2f2",
+        "ratio": 4.57,
+        "ok": true
+      },
+      {
+        "note": "主色的标签的字（「请求」、当前页的标记）",
+        "text": "ant:colorPrimary",
+        "background": "ant:colorPrimaryBg",
+        "text_hex": "#0b62a6",
+        "background_hex": "#e3eef8",
+        "ratio": 5.39,
+        "ok": true
+      },
+      {
+        "note": "链接、可点的文字",
+        "text": "ant:colorLink",
+        "background": "ant:colorBgContainer",
+        "text_hex": "#0b62a6",
+        "background_hex": "#ffffff",
+        "ratio": 6.34,
+        "ok": true
+      },
+      {
+        "note": "提示条的字",
+        "text": "ant:colorText",
+        "background": "ant:colorInfoBg",
+        "text_hex": "#1f2430",
+        "background_hex": "#e9edf2",
+        "ratio": 13.2,
+        "ok": true
+      },
+      {
+        "note": "警告提示条的字",
+        "text": "ant:colorText",
+        "background": "ant:colorWarningBg",
+        "text_hex": "#1f2430",
+        "background_hex": "#fff3e0",
+        "ratio": 14.15,
+        "ok": true
+      },
+      {
+        "note": "错误提示条的字",
+        "text": "ant:colorErrorText",
+        "background": "ant:colorErrorBg",
+        "text_hex": "#d92127",
+        "background_hex": "#fef2f2",
+        "ratio": 4.57,
+        "ok": true
+      },
+      {
+        "note": "对话框里的字",
+        "text": "ant:colorText",
+        "background": "ant:Modal.contentBg",
+        "text_hex": "#1f2430",
+        "background_hex": "#ffffff",
+        "ratio": 15.52,
+        "ok": true
+      },
+      {
+        "note": "下拉列表、弹出层、提示消息的字",
+        "text": "ant:colorText",
+        "background": "ant:colorBgElevated",
+        "text_hex": "#1f2430",
+        "background_hex": "#ffffff",
+        "ratio": 15.52,
+        "ok": true
+      }
+    ],
+    "dark": [
+      {
+        "note": "正文（样式表的变量）在 page 上",
+        "text": "--color-fg",
+        "background": "--color-page",
+        "text_hex": "#e8ecf1",
+        "background_hex": "#12161c",
+        "ratio": 15.29,
+        "ok": true
+      },
+      {
+        "note": "正文（组件库的令牌）在 page 上",
+        "text": "ant:colorText",
+        "background": "ant:colorBgLayout",
+        "text_hex": "#e8ecf1",
+        "background_hex": "#12161c",
+        "ratio": 15.29,
+        "ok": true
+      },
+      {
+        "note": "正文（样式表的变量）在 surface 上",
+        "text": "--color-fg",
+        "background": "--color-surface",
+        "text_hex": "#e8ecf1",
+        "background_hex": "#1c222b",
+        "ratio": 13.48,
+        "ok": true
+      },
+      {
+        "note": "正文（组件库的令牌）在 surface 上",
+        "text": "ant:colorText",
+        "background": "ant:colorBgContainer",
+        "text_hex": "#e8ecf1",
+        "background_hex": "#1c222b",
+        "ratio": 13.48,
+        "ok": true
+      },
+      {
+        "note": "正文（样式表的变量）在 alt 上",
+        "text": "--color-fg",
+        "background": "--color-alt",
+        "text_hex": "#e8ecf1",
+        "background_hex": "#252d38",
+        "ratio": 11.71,
+        "ok": true
+      },
+      {
+        "note": "正文（组件库的令牌）在 alt 上",
+        "text": "ant:colorText",
+        "background": "ant:colorFillAlter",
+        "text_hex": "#e8ecf1",
+        "background_hex": "#252d38",
+        "ratio": 11.71,
+        "ok": true
+      },
+      {
+        "note": "次要文字（样式表的变量）在 page 上",
+        "text": "--color-fg-secondary",
+        "background": "--color-page",
+        "text_hex": "#a3adbb",
+        "background_hex": "#12161c",
+        "ratio": 8.0,
+        "ok": true
+      },
+      {
+        "note": "次要文字（组件库的令牌）在 page 上",
+        "text": "ant:colorTextSecondary",
+        "background": "ant:colorBgLayout",
+        "text_hex": "#a3adbb",
+        "background_hex": "#12161c",
+        "ratio": 8.0,
+        "ok": true
+      },
+      {
+        "note": "次要文字（样式表的变量）在 surface 上",
+        "text": "--color-fg-secondary",
+        "background": "--color-surface",
+        "text_hex": "#a3adbb",
+        "background_hex": "#1c222b",
+        "ratio": 7.05,
+        "ok": true
+      },
+      {
+        "note": "次要文字（组件库的令牌）在 surface 上",
+        "text": "ant:colorTextSecondary",
+        "background": "ant:colorBgContainer",
+        "text_hex": "#a3adbb",
+        "background_hex": "#1c222b",
+        "ratio": 7.05,
+        "ok": true
+      },
+      {
+        "note": "次要文字（样式表的变量）在 alt 上",
+        "text": "--color-fg-secondary",
+        "background": "--color-alt",
+        "text_hex": "#a3adbb",
+        "background_hex": "#252d38",
+        "ratio": 6.12,
+        "ok": true
+      },
+      {
+        "note": "次要文字（组件库的令牌）在 alt 上",
+        "text": "ant:colorTextSecondary",
+        "background": "ant:colorFillAlter",
+        "text_hex": "#a3adbb",
+        "background_hex": "#252d38",
+        "ratio": 6.12,
+        "ok": true
+      },
+      {
+        "note": "第三级文字（占位提示、更弱的说明）（样式表的变量）在 surface 上",
+        "text": "--color-fg-muted",
+        "background": "--color-surface",
+        "text_hex": "#a3adbb",
+        "background_hex": "#1c222b",
+        "ratio": 7.05,
+        "ok": true
+      },
+      {
+        "note": "第三级文字（占位提示、更弱的说明）（组件库的令牌）在 surface 上",
+        "text": "ant:colorTextTertiary",
+        "background": "ant:colorBgContainer",
+        "text_hex": "#a3adbb",
+        "background_hex": "#1c222b",
+        "ratio": 7.05,
+        "ok": true
+      },
+      {
+        "note": "导航栏底部的日期、品牌名下面的一行",
+        "text": "--color-fg-secondary",
+        "background": "--color-surface",
+        "text_hex": "#a3adbb",
+        "background_hex": "#1c222b",
+        "ratio": 7.05,
+        "ok": true
+      },
+      {
+        "note": "顶栏里「串口参数」的说明",
+        "text": "--color-fg-secondary",
+        "background": "--color-surface",
+        "text_hex": "#a3adbb",
+        "background_hex": "#1c222b",
+        "ratio": 7.05,
+        "ok": true
+      },
+      {
+        "note": "读数的名字、单位、状态行",
+        "text": "--color-fg-secondary",
+        "background": "--color-surface",
+        "text_hex": "#a3adbb",
+        "background_hex": "#1c222b",
+        "ratio": 7.05,
+        "ok": true
+      },
+      {
+        "note": "读数读取失败的原因",
+        "text": "--color-danger",
+        "background": "--color-surface",
+        "text_hex": "#f87171",
+        "background_hex": "#1c222b",
+        "ratio": 5.78,
+        "ok": true
+      },
+      {
+        "note": "指标卡的说明行",
+        "text": "--color-fg-secondary",
+        "background": "--color-surface",
+        "text_hex": "#a3adbb",
+        "background_hex": "#1c222b",
+        "ratio": 7.05,
+        "ok": true
+      },
+      {
+        "note": "已连接的状态胶囊",
+        "text": "--color-success",
+        "background": "--color-success-soft",
+        "text_hex": "#4cc46a",
+        "background_hex": "#17301f",
+        "ratio": 6.36,
+        "ok": true
+      },
+      {
+        "note": "未连接的状态胶囊",
+        "text": "--color-warning",
+        "background": "--color-warning-soft",
+        "text_hex": "#f2b134",
+        "background_hex": "#3a2c0d",
+        "ratio": 7.19,
+        "ok": true
+      },
+      {
+        "note": "终端里的时间戳、诊断信息",
+        "text": "--color-fg-secondary",
+        "background": "--color-alt",
+        "text_hex": "#a3adbb",
+        "background_hex": "#252d38",
+        "ratio": 6.12,
+        "ok": true
+      },
+      {
+        "note": "终端里的提示行",
+        "text": "--color-fg",
+        "background": "--color-alt",
+        "text_hex": "#e8ecf1",
+        "background_hex": "#252d38",
+        "ratio": 11.71,
+        "ok": true
+      },
+      {
+        "note": "接收的报文",
+        "text": "--color-rx",
+        "background": "--color-alt",
+        "text_hex": "#4cc46a",
+        "background_hex": "#252d38",
+        "ratio": 6.23,
+        "ok": true
+      },
+      {
+        "note": "发出的报文",
+        "text": "--color-tx",
+        "background": "--color-alt",
+        "text_hex": "#4c9ae8",
+        "background_hex": "#252d38",
+        "ratio": 4.7,
+        "ok": true
+      },
+      {
+        "note": "终端里的警告",
+        "text": "ant:colorErrorText",
+        "background": "--color-alt",
+        "text_hex": "#f87171",
+        "background_hex": "#252d38",
+        "ratio": 5.02,
+        "ok": true
+      },
+      {
+        "note": "说明框里的正文",
+        "text": "--color-fg",
+        "background": "--color-alt",
+        "text_hex": "#e8ecf1",
+        "background_hex": "#252d38",
+        "ratio": 11.71,
+        "ok": true
+      },
+      {
+        "note": "报文流水里的十六进制",
+        "text": "--color-fg",
+        "background": "--color-alt",
+        "text_hex": "#e8ecf1",
+        "background_hex": "#252d38",
+        "ratio": 11.71,
+        "ok": true
+      },
+      {
+        "note": "占位提示 在 输入框上",
+        "text": "ant:colorTextPlaceholder",
+        "background": "ant:colorBgContainer",
+        "text_hex": "#a3adbb",
+        "background_hex": "#1c222b",
+        "ratio": 7.05,
+        "ok": true
+      },
+      {
+        "note": "表头的字",
+        "text": "ant:Table.headerColor",
+        "background": "ant:Table.headerBg",
+        "text_hex": "#a3adbb",
+        "background_hex": "#252d38",
+        "ratio": 6.12,
+        "ok": true
+      },
+      {
+        "note": "次要按钮的字",
+        "text": "ant:Button.defaultColor",
+        "background": "ant:Button.defaultBg",
+        "text_hex": "#e8ecf1",
+        "background_hex": "#252d38",
+        "ratio": 11.71,
+        "ok": true
+      },
+      {
+        "note": "次要按钮悬停时的字",
+        "text": "ant:Button.defaultColor",
+        "background": "ant:Button.defaultHoverBg",
+        "text_hex": "#e8ecf1",
+        "background_hex": "#2d3744",
+        "ratio": 10.16,
+        "ok": true
+      },
+      {
+        "note": "次要按钮按下时的字",
+        "text": "ant:Button.defaultColor",
+        "background": "ant:Button.defaultActiveBg",
+        "text_hex": "#e8ecf1",
+        "background_hex": "#465164",
+        "ratio": 6.75,
+        "ok": true
+      },
+      {
+        "note": "主按钮的字",
+        "text": "ant:Button.primaryColor",
+        "background": "ant:colorPrimary",
+        "text_hex": "#0b1622",
+        "background_hex": "#4c9ae8",
+        "ratio": 6.16,
+        "ok": true
+      },
+      {
+        "note": "主按钮悬停时的字",
+        "text": "ant:Button.primaryColor",
+        "background": "ant:colorPrimaryHover",
+        "text_hex": "#0b1622",
+        "background_hex": "#6aaaea",
+        "ratio": 7.42,
+        "ok": true
+      },
+      {
+        "note": "主按钮按下时的字",
+        "text": "ant:Button.primaryColor",
+        "background": "ant:colorPrimaryActive",
+        "text_hex": "#0b1622",
+        "background_hex": "#3e86cf",
+        "ratio": 4.79,
+        "ok": true
+      },
+      {
+        "note": "勾选框的对勾、单选按钮的圆点",
+        "text": "--color-on-primary",
+        "background": "ant:colorPrimary",
+        "text_hex": "#0b1622",
+        "background_hex": "#4c9ae8",
+        "ratio": 6.16,
+        "ok": true
+      },
+      {
+        "note": "开关打开后的把手",
+        "text": "ant:Switch.handleBg",
+        "background": "ant:colorPrimary",
+        "text_hex": "#0b1622",
+        "background_hex": "#4c9ae8",
+        "ratio": 6.16,
+        "ok": true
+      },
+      {
+        "note": "按钮样式的单选选中后的字",
+        "text": "ant:Radio.buttonSolidCheckedColor",
+        "background": "ant:colorPrimary",
+        "text_hex": "#0b1622",
+        "background_hex": "#4c9ae8",
+        "ratio": 6.16,
+        "ok": true
+      },
+      {
+        "note": "选中的菜单项文字",
+        "text": "--color-primary",
+        "background": "--color-primary-soft",
+        "text_hex": "#4c9ae8",
+        "background_hex": "#1d2e40",
+        "ratio": 4.68,
+        "ok": true
+      },
+      {
+        "note": "菜单项的文字、分组名",
+        "text": "--color-fg-secondary",
+        "background": "--color-surface",
+        "text_hex": "#a3adbb",
+        "background_hex": "#1c222b",
+        "ratio": 7.05,
+        "ok": true
+      },
+      {
+        "note": "菜单项悬停时的文字",
+        "text": "--color-fg-secondary",
+        "background": "--color-page",
+        "text_hex": "#a3adbb",
+        "background_hex": "#12161c",
+        "ratio": 8.0,
+        "ok": true
+      },
+      {
+        "note": "页签选中时的文字",
+        "text": "ant:Tabs.itemSelectedColor",
+        "background": "--color-surface",
+        "text_hex": "#4c9ae8",
+        "background_hex": "#1c222b",
+        "ratio": 5.4,
+        "ok": true
+      },
+      {
+        "note": "页签没选中时的文字",
+        "text": "ant:colorText",
+        "background": "ant:colorFillAlter",
+        "text_hex": "#e8ecf1",
+        "background_hex": "#252d38",
+        "ratio": 11.71,
+        "ok": true
+      },
+      {
+        "note": "页签悬停时的文字",
+        "text": "ant:Tabs.itemHoverColor",
+        "background": "ant:colorFillAlter",
+        "text_hex": "#e8ecf1",
+        "background_hex": "#252d38",
+        "ratio": 11.71,
+        "ok": true
+      },
+      {
+        "note": "分段控件没选中时的文字",
+        "text": "ant:colorText",
+        "background": "ant:Segmented.trackBg",
+        "text_hex": "#e8ecf1",
+        "background_hex": "#252d38",
+        "ratio": 11.71,
+        "ok": true
+      },
+      {
+        "note": "信息表的名称",
+        "text": "ant:Descriptions.titleColor",
+        "background": "ant:colorBgContainer",
+        "text_hex": "#a3adbb",
+        "background_hex": "#1c222b",
+        "ratio": 7.05,
+        "ok": true
+      },
+      {
+        "note": "信息表的值",
+        "text": "ant:Descriptions.contentColor",
+        "background": "ant:colorBgContainer",
+        "text_hex": "#e8ecf1",
+        "background_hex": "#1c222b",
+        "ratio": 13.48,
+        "ok": true
+      },
+      {
+        "note": "普通标签的字",
+        "text": "ant:Tag.defaultColor",
+        "background": "ant:Tag.defaultBg",
+        "text_hex": "#a3adbb",
+        "background_hex": "#252d38",
+        "ratio": 6.12,
+        "ok": true
+      },
+      {
+        "note": "文字样式的危险按钮的字",
+        "text": "ant:colorErrorText",
+        "background": "ant:colorBgContainer",
+        "text_hex": "#f87171",
+        "background_hex": "#1c222b",
+        "ratio": 5.78,
+        "ok": true
+      },
+      {
+        "note": "成功的状态标签的字",
+        "text": "ant:colorSuccessText",
+        "background": "ant:colorSuccessBg",
+        "text_hex": "#4cc46a",
+        "background_hex": "#17301f",
+        "ratio": 6.36,
+        "ok": true
+      },
+      {
+        "note": "警告的状态标签的字",
+        "text": "ant:colorWarningText",
+        "background": "ant:colorWarningBg",
+        "text_hex": "#f2b134",
+        "background_hex": "#3a2c0d",
+        "ratio": 7.19,
+        "ok": true
+      },
+      {
+        "note": "错误的状态标签的字",
+        "text": "ant:colorErrorText",
+        "background": "ant:colorErrorBg",
+        "text_hex": "#f87171",
+        "background_hex": "#3a2022",
+        "ratio": 5.39,
+        "ok": true
+      },
+      {
+        "note": "主色的标签的字（「请求」、当前页的标记）",
+        "text": "ant:colorPrimary",
+        "background": "ant:colorPrimaryBg",
+        "text_hex": "#4c9ae8",
+        "background_hex": "#1d2e40",
+        "ratio": 4.68,
+        "ok": true
+      },
+      {
+        "note": "链接、可点的文字",
+        "text": "ant:colorLink",
+        "background": "ant:colorBgContainer",
+        "text_hex": "#4c9ae8",
+        "background_hex": "#1c222b",
+        "ratio": 5.4,
+        "ok": true
+      },
+      {
+        "note": "提示条的字",
+        "text": "ant:colorText",
+        "background": "ant:colorInfoBg",
+        "text_hex": "#e8ecf1",
+        "background_hex": "#252d38",
+        "ratio": 11.71,
+        "ok": true
+      },
+      {
+        "note": "警告提示条的字",
+        "text": "ant:colorText",
+        "background": "ant:colorWarningBg",
+        "text_hex": "#e8ecf1",
+        "background_hex": "#3a2c0d",
+        "ratio": 11.45,
+        "ok": true
+      },
+      {
+        "note": "错误提示条的字",
+        "text": "ant:colorErrorText",
+        "background": "ant:colorErrorBg",
+        "text_hex": "#f87171",
+        "background_hex": "#3a2022",
+        "ratio": 5.39,
+        "ok": true
+      },
+      {
+        "note": "对话框里的字",
+        "text": "ant:colorText",
+        "background": "ant:Modal.contentBg",
+        "text_hex": "#e8ecf1",
+        "background_hex": "#1c222b",
+        "ratio": 13.48,
+        "ok": true
+      },
+      {
+        "note": "下拉列表、弹出层、提示消息的字",
+        "text": "ant:colorText",
+        "background": "ant:colorBgElevated",
+        "text_hex": "#e8ecf1",
+        "background_hex": "#242c37",
+        "ratio": 11.88,
+        "ok": true
+      }
+    ]
+  }
+}
