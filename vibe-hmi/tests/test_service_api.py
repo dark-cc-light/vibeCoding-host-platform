@@ -20,6 +20,7 @@ from src import history_db
 from src.protocol import modbus_protocol as mp
 from src.serial import serial_manager as sm_module
 from src.service import api, rpc
+from src.service.poller import Poller
 
 
 class FakeSerial:
@@ -65,6 +66,12 @@ class EchoSerial(FakeSerial):
         if len(request) >= 8 and request[0] == 1 and request[1] == 0x03:
             payload = list(struct.pack(">f", self.VALUE))
             self.rx += bytes(mp.append_crc([request[0], 0x03, len(payload)] + payload))
+
+
+class NanSerial(EchoSerial):
+    """替身串口：读请求回的是 float32 的 NaN（传感器没启动的设备就这样回）"""
+
+    VALUE = float("nan")
 
 
 class BrokenSerial:
@@ -285,6 +292,38 @@ class TestPoll:
             "temperature": {"ok": False, "value": None, "error": "超时"}}
         methods["poll.stop"]({})
         assert history_db.get_record_count() == 0, "读失败的数据不该写进历史库"
+
+    def test_nan_reading_is_data_not_failure(self, backend, monkeypatch):
+        """传感器没启动时设备回的是 NaN：算读到了，不是读取失败——推给界面的 value 是文字 "NaN"，历史库里留着这一行（值是 NULL）"""
+        monkeypatch.setattr(sm_module.serial, "Serial", NanSerial)
+        methods, out = backend.methods, backend.out
+        methods["serial.connect"]({"port": "COM_FAKE"})
+        methods["poll.start"]({"interval_s": 0.2})
+        tick = out.wait_for(lambda m: m.get("event") == "poll.tick")
+        assert tick["params"]["values"] == {"temperature": {"ok": True, "value": "NaN", "error": ""}}
+        methods["poll.stop"]({})
+        rows = history_db.query("dev-1")
+        assert rows, "NaN 也是采到的数据：历史库里要留着这一行"
+        assert all(row["value"] is None for row in rows), rows
+
+    def test_nonfinite_values_are_written_as_text(self):
+        """推给界面的读数：读到了但不是有限数的写成文字（JSON 里放不了 NaN），读失败的照旧是 None，其它原样"""
+        values = {
+            "ppm": {"ok": True, "value": float("nan"), "error": ""},
+            "top": {"ok": True, "value": float("inf"), "error": ""},
+            "bottom": {"ok": True, "value": float("-inf"), "error": ""},
+            "temp": {"ok": True, "value": 23.6, "error": ""},
+            "count": {"ok": True, "value": 3, "error": ""},
+            "lost": {"ok": False, "value": 0.0, "error": "超时"},
+        }
+        assert Poller._for_ui(values) == {
+            "ppm": {"ok": True, "value": "NaN", "error": ""},
+            "top": {"ok": True, "value": "Infinity", "error": ""},
+            "bottom": {"ok": True, "value": "-Infinity", "error": ""},
+            "temp": {"ok": True, "value": 23.6, "error": ""},
+            "count": {"ok": True, "value": 3, "error": ""},
+            "lost": {"ok": False, "value": None, "error": "超时"},
+        }
 
     def test_state_is_pushed_every_second_while_connected(self, backend, monkeypatch):
         """连接期间收发统计一直在变，却没有事件可跟：后台每秒推一次状态，断开后不再推"""

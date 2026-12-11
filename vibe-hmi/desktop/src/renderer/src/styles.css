@@ -1352,3 +1352,340 @@ body .ant-btn-text.ant-btn-dangerous:disabled {
 #root .form-gap-20 .ant-form-item:last-child {
   margin-bottom: 0;
 }
+
+/* ===== 趋势区（实时监控，2026-12-04 按用户给的需求重做；画法见 design/DESIGN.md"趋势图区域"一节）===== */
+
+/* 图卡：卡片色的面、细边、圆角 10；上边距 10、左右 14、下面不留（横轴的时刻贴着下沿）。高由脚本给（设计稿 200） */
+.trend-pane {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  padding: 10px 14px 0;
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  background: var(--color-surface);
+}
+
+/* 正在被拖动排序的图卡：淡下去、一圈虚线 */
+.trend-pane.is-dragging {
+  opacity: 0.55;
+  outline: 2px dashed var(--color-primary);
+  outline-offset: -3px;
+}
+
+/* 卡头 36 高、下面隔 2：拖动把手、色点 + 名称、单位 …… 当前值、量程、"更多"，互相隔 8 */
+.trend-pane-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  min-width: 0;
+  margin-bottom: 2px;
+}
+
+/* 拖动排序的把手：14 的图标，没有底和边。拖着的时候不要选中字、鼠标一直是抓着的样子 */
+.trend-grip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-fg-secondary);
+  cursor: grab;
+}
+
+.trend-grip:hover {
+  color: var(--color-fg);
+}
+
+body.is-trend-dragging,
+body.is-trend-dragging * {
+  cursor: grabbing !important;
+  user-select: none !important;
+}
+
+.trend-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+/* 趋势区工具行里的分段选择比别处矮 4（设计稿这一行只有 32 高）：每一段 28 高，段与段之间隔 2（间隔加在里面那一层上，外层不是弹性容器） */
+#root .ant-segmented.trend-segmented .ant-segmented-group,
+body .ant-segmented.trend-segmented .ant-segmented-group {
+  gap: 2px;
+}
+
+#root .ant-segmented.trend-segmented .ant-segmented-item-label,
+body .ant-segmented.trend-segmented .ant-segmented-item-label {
+  min-height: 28px;
+  line-height: 28px;
+}
+
+/* 图卡的两列网格，上下左右都隔 12；列数写在元素的 style 里 */
+.trend-grid {
+  display: grid;
+  gap: 12px;
+}
+
+/* 接鼠标的图区：移动是悬浮、滚轮是缩放、按住拖动是平移（双击回到最新） */
+.trend-plot {
+  position: absolute;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+/* 准线：鼠标停在图上的那一刻，所有图上同一条竖虚线（次要色） */
+.trend-cursor {
+  position: absolute;
+  width: 0;
+  border-left: 1px dashed var(--color-fg-secondary);
+  pointer-events: none;
+}
+
+/* 悬浮提示（整个趋势区只有一个，挂在滚动区外面）：第一行是时刻，下面每条曲线一行——色点、名称、数值、单位；250 宽，行 22 高。
+   趋势区很矮、曲线又多时放不下：最高到趋势区的下沿，多出来的不显示 */
+.trend-tooltip {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  background: var(--color-surface);
+  font-size: 12px;
+  line-height: 18px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.trend-tooltip-time {
+  height: 18px;
+  color: var(--color-fg-secondary);
+}
+
+.trend-tooltip-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 22px;
+}
+
+.trend-tooltip-unit {
+  flex: none;
+  width: 48px;
+  color: var(--color-fg-secondary);
+}
+
+/* 趋势区的弹出层："曲线"下拉、图卡的"更多"菜单、固定量程的表单。卡片色的面、一圈细线、圆角 10、里面 4、没有投影（设计稿）。
+   组件库第 6 版的投影是挂在最外层上的 filter: drop-shadow，box-shadow 关掉还不够 */
+body .ant-dropdown.trend-popup,
+body .ant-popover.trend-popup {
+  padding: 4px;
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  background: var(--color-surface);
+  box-shadow: none;
+  filter: none;
+}
+
+body .ant-dropdown.trend-popup .ant-dropdown-menu {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* 菜单一行 32 高、14 的字、里面左右各 8、圆角 6（组件库默认 40 高）。
+   组件库这些规则自带三层类名（.ant-dropdown .ant-dropdown-menu .ant-dropdown-menu-item），选择器要比它长才盖得住 */
+body .ant-dropdown.trend-popup .ant-dropdown-menu .ant-dropdown-menu-item,
+body .ant-dropdown.trend-popup .ant-dropdown-menu .ant-dropdown-menu-submenu-title,
+body .ant-dropdown.trend-popup .ant-dropdown-menu-submenu .ant-dropdown-menu-submenu-title {
+  height: 32px;
+  min-height: 32px;
+  margin-inline: 0;
+  padding-inline: 8px;
+  border-radius: 6px;
+  font-size: 14px;
+  line-height: 32px;
+}
+
+/* 勾选的行只有左边的复选框说明状态：行底不变色、字也不染成主色、不加重（组件库默认给选中的行上底色、字染主色） */
+body .ant-dropdown.trend-popup .ant-dropdown-menu .ant-dropdown-menu-item-selected {
+  color: inherit;
+  font-weight: 400;
+  background: transparent;
+}
+
+/* 单选的行（量程的四种）选中后字是粗的（设计稿） */
+body .ant-dropdown.trend-popup .ant-dropdown-menu .ant-dropdown-menu-item-selected .trend-menu-label--radio {
+  font-weight: 700;
+}
+
+.trend-menu-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.trend-menu-label--radio {
+  gap: 8px;
+  font-weight: 400;
+}
+
+/* 单选的圈：16 的圆、主色的边；选中的边粗一圈、里面一个 8 的点 */
+.trend-mark {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--color-primary);
+  border-radius: 50%;
+}
+
+.trend-mark.is-on {
+  border-width: 2px;
+  background: radial-gradient(circle, var(--color-primary) 0 4px, transparent 4.5px);
+}
+
+/* "曲线"下拉：顶上一行说明，中间每条曲线一行（最多露出 5 行、多了滚动），最下面一行是全选 / 全不选 / 重新自动分组。面板 260 宽（设计稿） */
+.trend-popup-caption {
+  height: 28px;
+  padding: 0 8px;
+  font-size: 12px;
+  line-height: 28px;
+  color: var(--color-fg-secondary);
+}
+
+body .ant-dropdown.trend-popup--curves .ant-dropdown-menu {
+  max-height: 160px;
+  overflow-y: auto;
+}
+
+/* 面板的宽度："曲线"下拉 260、"更多"菜单 230（设计稿）。组件库把下拉的宽度写在元素的行内样式里（跟着按钮一样宽），只能这样盖 */
+body .ant-dropdown.trend-popup--curves {
+  min-width: 260px !important;
+}
+
+body .ant-dropdown.trend-popup--card {
+  min-width: 230px !important;
+}
+
+.trend-menu-label .ant-checkbox .ant-checkbox-inner {
+  width: 16px;
+  height: 16px;
+}
+
+/* 工具行里的"曲线"按钮（设计稿里是没有边线的次要按钮，箭头在字的后面、是次要色）：打开时主色浅底，字和箭头都是主色 */
+body .ant-btn.trend-drop {
+  border-color: transparent;
+}
+
+body .ant-btn.trend-drop > svg {
+  color: var(--color-fg-secondary);
+}
+
+body .ant-btn.trend-drop.is-open,
+body .ant-btn.trend-drop.is-open:hover,
+body .ant-btn.trend-drop.is-open:focus,
+body .ant-btn.trend-drop.is-open:active {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+body .ant-btn.trend-drop.is-open > svg {
+  color: var(--color-primary);
+}
+
+/* 工具行里的时间范围下拉是 32 高（设计稿这一行只有 32 高；组件库默认 36） */
+body .ant-select.trend-select {
+  padding-block: 4px;
+}
+
+.trend-popup-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 32px;
+  padding: 4px 8px 0;
+  margin-top: 4px;
+  border-top: 1px solid var(--color-line);
+}
+
+.trend-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 12px;
+  color: var(--color-primary);
+  cursor: pointer;
+}
+
+/* 固定量程的小面板（挂在"更多"按钮下面）：和下拉一样是卡片色的面、一圈细线、圆角 10、没有投影（设计稿）；里面 14，各行之间各隔 10 */
+body .ant-popover.trend-popup .ant-popover-container {
+  padding: 14px;
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  background: var(--color-surface);
+  box-shadow: none;
+}
+
+.trend-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 332px;
+}
+
+.trend-form-title {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 22px;
+}
+
+.trend-form-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.trend-form-label {
+  width: 48px;
+  font-size: 14px;
+  color: var(--color-fg-secondary);
+}
+
+.trend-form-note {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--color-fg-secondary);
+}
+
+.trend-form-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* 实时点位卡：卡头右边有"收起"的图标按钮（28），卡头 28 高（设计稿；别的卡有按钮时是 32）；
+   收起后没有内容，卡头下面到下边 14，整张卡 56 高 */
+#root .ant-card.tiles-card > .ant-card-head {
+  min-height: 28px;
+}
+
+#root .ant-card.tiles-card.is-collapsed > .ant-card-body {
+  padding: 0 20px 14px;
+}
+
+/* 短周期趋势卡：卡头右边只有一行说明文字，卡头 22 高（设计稿） */
+#root .ant-card.trend-card > .ant-card-head {
+  min-height: 22px;
+}

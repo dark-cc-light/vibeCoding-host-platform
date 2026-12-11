@@ -54,6 +54,7 @@ def jsonable(value: Any) -> Any:
 
     界面那边的 JSON.parse 不认 NaN / Infinity（Python 的 json 默认会输出），
     所以非有限浮点数转成 None；字节串转成大写 HEX 串。
+    采样读数里的 NaN 不在这里变 None：发出去之前已经在 poller._for_ui 里换成了文字 "NaN"（那也是设备给的数）。
     """
     if isinstance(value, float) and not math.isfinite(value):
         return None

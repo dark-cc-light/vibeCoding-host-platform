@@ -3765,6 +3765,126 @@
              "mono": true
             }
            ]
+          },
+          {
+           "layout": "vertical",
+           "name": "颜色/chart/7",
+           "w": "fill",
+           "gap": 4,
+           "children": [
+            {
+             "type": "rect",
+             "name": "色块/chart/7",
+             "w": "fill",
+             "h": 56,
+             "radius": "radius/sm",
+             "fill": "color/chart/7",
+             "stroke": "color/border"
+            },
+            {
+             "type": "text",
+             "text": "chart/7",
+             "style": "caption",
+             "weight": "bold"
+            },
+            {
+             "type": "text",
+             "text": "{{hex:color/chart/7}}",
+             "style": "caption",
+             "color": "color/text/secondary",
+             "mono": true
+            }
+           ]
+          },
+          {
+           "layout": "vertical",
+           "name": "颜色/chart/8",
+           "w": "fill",
+           "gap": 4,
+           "children": [
+            {
+             "type": "rect",
+             "name": "色块/chart/8",
+             "w": "fill",
+             "h": 56,
+             "radius": "radius/sm",
+             "fill": "color/chart/8",
+             "stroke": "color/border"
+            },
+            {
+             "type": "text",
+             "text": "chart/8",
+             "style": "caption",
+             "weight": "bold"
+            },
+            {
+             "type": "text",
+             "text": "{{hex:color/chart/8}}",
+             "style": "caption",
+             "color": "color/text/secondary",
+             "mono": true
+            }
+           ]
+          },
+          {
+           "layout": "vertical",
+           "name": "颜色/chart/9",
+           "w": "fill",
+           "gap": 4,
+           "children": [
+            {
+             "type": "rect",
+             "name": "色块/chart/9",
+             "w": "fill",
+             "h": 56,
+             "radius": "radius/sm",
+             "fill": "color/chart/9",
+             "stroke": "color/border"
+            },
+            {
+             "type": "text",
+             "text": "chart/9",
+             "style": "caption",
+             "weight": "bold"
+            },
+            {
+             "type": "text",
+             "text": "{{hex:color/chart/9}}",
+             "style": "caption",
+             "color": "color/text/secondary",
+             "mono": true
+            }
+           ]
+          },
+          {
+           "layout": "vertical",
+           "name": "颜色/chart/10",
+           "w": "fill",
+           "gap": 4,
+           "children": [
+            {
+             "type": "rect",
+             "name": "色块/chart/10",
+             "w": "fill",
+             "h": 56,
+             "radius": "radius/sm",
+             "fill": "color/chart/10",
+             "stroke": "color/border"
+            },
+            {
+             "type": "text",
+             "text": "chart/10",
+             "style": "caption",
+             "weight": "bold"
+            },
+            {
+             "type": "text",
+             "text": "{{hex:color/chart/10}}",
+             "style": "caption",
+             "color": "color/text/secondary",
+             "mono": true
+            }
+           ]
           }
          ]
         }
@@ -4274,16 +4394,16 @@
   },
   {
    "name": "S00_组件",
-   "note": "按钮:一页只放一个 primary;工具行用 sm 小号。顶栏最左是收起 / 展开菜单。标签:同色浅底 + 同色字。表格:表头浅底小字,行间细线。",
+   "note": "按钮:一页只放一个 primary;工具行用 sm 小号。顶栏最左是收起 / 展开菜单。标签:同色浅底 + 同色字。表格:表头浅底小字,行间细线。趋势图卡:每张图自己一根纵轴,卡头写当前值和量程;菜单一行 32;悬浮提示第一行是时刻。",
    "w": 1280,
-   "h": 1040,
+   "h": 1325,
    "layout": "none",
    "fill": "color/bg",
    "children": [
     {
      "name": "内容",
      "w": 1280,
-     "h": 1040,
+     "h": 1325,
      "layout": "vertical",
      "fill": "color/bg",
      "padding": 24,
@@ -5993,6 +6113,727 @@
              "w": 80,
              "x": 464,
              "y": 158
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "layout": "horizontal",
+       "name": "趋势排",
+       "w": "fill",
+       "gap": 16,
+       "crossAlign": "start",
+       "children": [
+        {
+         "layout": "vertical",
+         "name": "卡片/趋势图卡",
+         "w": "fill",
+         "padding": [
+          14,
+          20,
+          20,
+          20
+         ],
+         "gap": 12,
+         "fill": "color/surface",
+         "stroke": "color/border",
+         "radius": "radius/md",
+         "children": [
+          {
+           "layout": "horizontal",
+           "name": "卡头",
+           "w": "fill",
+           "align": "spaceBetween",
+           "crossAlign": "center",
+           "children": [
+            {
+             "layout": "horizontal",
+             "name": "标题组",
+             "gap": 8,
+             "crossAlign": "center",
+             "children": [
+              {
+               "type": "text",
+               "text": "趋势图卡",
+               "name": "标题",
+               "style": "body",
+               "weight": "bold"
+              },
+              {
+               "type": "text",
+               "text": "每张图自己一根纵轴;虚线是联动时的准线",
+               "style": "caption",
+               "color": "color/text/secondary"
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "layout": "vertical",
+           "name": "图卡",
+           "w": 568,
+           "h": 209,
+           "padding": [
+            10,
+            14,
+            0,
+            14
+           ],
+           "gap": 2,
+           "fill": "color/surface",
+           "stroke": "color/border",
+           "radius": "radius/md",
+           "children": [
+            {
+             "layout": "horizontal",
+             "name": "卡头",
+             "w": "fill",
+             "h": 36,
+             "gap": 8,
+             "crossAlign": "center",
+             "children": [
+              {
+               "type": "icon",
+               "name": "图标/grip",
+               "svg": "<circle cx=\"9\" cy=\"12\" r=\"1\"/><circle cx=\"9\" cy=\"5\" r=\"1\"/><circle cx=\"9\" cy=\"19\" r=\"1\"/><circle cx=\"15\" cy=\"12\" r=\"1\"/><circle cx=\"15\" cy=\"5\" r=\"1\"/><circle cx=\"15\" cy=\"19\" r=\"1\"/>",
+               "size": 14,
+               "color": "color/text/secondary"
+              },
+              {
+               "type": "rect",
+               "name": "圆点",
+               "w": 8,
+               "h": 8,
+               "radius": 4,
+               "fill": "color/chart/1"
+              },
+              {
+               "type": "text",
+               "text": "压力",
+               "style": "body",
+               "weight": "bold"
+              },
+              {
+               "type": "rect",
+               "name": "圆点",
+               "w": 8,
+               "h": 8,
+               "radius": 4,
+               "fill": "color/chart/3"
+              },
+              {
+               "type": "text",
+               "text": "密度",
+               "style": "body",
+               "weight": "bold"
+              },
+              {
+               "type": "text",
+               "text": "MPa",
+               "style": "caption",
+               "color": "color/text/secondary"
+              },
+              {
+               "layout": "horizontal",
+               "name": "撑开",
+               "h": 1,
+               "grow": 1,
+               "children": []
+              },
+              {
+               "type": "text",
+               "text": "0.4070",
+               "name": "当前值",
+               "style": "body",
+               "mono": true
+              },
+              {
+               "type": "text",
+               "text": "0.4000",
+               "name": "当前值",
+               "style": "body",
+               "mono": true
+              },
+              {
+               "type": "text",
+               "text": "0.395 ~ 0.415",
+               "name": "量程",
+               "style": "caption",
+               "color": "color/text/secondary"
+              },
+              {
+               "layout": "horizontal",
+               "name": "图标按钮/更多",
+               "w": 28,
+               "h": 28,
+               "align": "center",
+               "crossAlign": "center",
+               "fill": null,
+               "stroke": null,
+               "radius": "radius/sm",
+               "children": [
+                {
+                 "type": "icon",
+                 "name": "图标/more",
+                 "svg": "<circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/><circle cx=\"5\" cy=\"12\" r=\"1\"/>",
+                 "size": 16,
+                 "color": "color/text/secondary"
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "name": "图表",
+             "layout": "none",
+             "w": 540,
+             "h": 161,
+             "clip": false,
+             "children": [
+              {
+               "type": "svg",
+               "name": "曲线",
+               "svg": "<line x1=\"52\" y1=\"6\" x2=\"528\" y2=\"6\" stroke=\"{{hex:color/border}}\" stroke-width=\"1\"/><line x1=\"52\" y1=\"39\" x2=\"528\" y2=\"39\" stroke=\"{{hex:color/border}}\" stroke-width=\"1\"/><line x1=\"52\" y1=\"73\" x2=\"528\" y2=\"73\" stroke=\"{{hex:color/border}}\" stroke-width=\"1\"/><line x1=\"52\" y1=\"106\" x2=\"528\" y2=\"106\" stroke=\"{{hex:color/border}}\" stroke-width=\"1\"/><line x1=\"52\" y1=\"139\" x2=\"528\" y2=\"139\" stroke=\"{{hex:color/border}}\" stroke-width=\"1\"/><polyline points=\"52,78.4 60,79 68,73 76,70.7 84,79.9 92,84.4 100,93.1 108,89.1 117,85.4 125,77 133,67.5 141,67 149,65.1 157,61.3 165,52.5 173,47 181,42.2 189,41.9 197,39.9 205,34.8 213,35.1 221,44 229,51.5 238,53.6 246,56.8 254,47.3 262,45 270,44.1 278,50.9 286,43.4 294,37.7 302,36.6 310,34.6 318,40.5 326,47.6 334,56.3 342,60.8 351,51.8 359,58.9 367,49.8 375,54.8 383,49.2 391,46.2 399,45.5 407,43.6 415,49.5 423,43.7 431,51.2 439,46 447,48.9 455,55.8 463,63 472,55.2 480,59.3 488,65.3 496,61 504,51.5 512,56.5 520,63.8 528,59.4\" fill=\"none\" stroke=\"{{hex:color/chart/1}}\" stroke-width=\"2\"/><polyline points=\"52,101.2 60,111 68,107.5 76,106.6 84,104.8 92,113.8 100,116.8 108,119.3 117,116.7 125,106.9 133,101.1 141,105.9 149,109.1 157,104.6 165,99.6 173,102.3 181,94.7 189,103.5 197,93.9 205,84.1 213,91.8 221,85.9 229,85.8 238,90 246,95.6 254,97.2 262,103.5 270,109.7 278,101.4 286,107 294,103.9 302,102.6 310,102 318,105.4 326,113.8 334,109.6 342,118.5 351,113.3 359,114.4 367,107.4 375,100.6 383,106.6 391,108.5 399,102.3 407,109.1 415,114.2 423,123.7 431,127.1 439,135.5 447,131.7 455,138 463,137.5 472,137.2 480,127.6 488,123.8 496,129.6 504,127.5 512,128 520,127.5 528,127.8\" fill=\"none\" stroke=\"{{hex:color/chart/3}}\" stroke-width=\"2\"/><line x1=\"300\" y1=\"6\" x2=\"300\" y2=\"139\" stroke=\"{{hex:color/text/secondary}}\" stroke-width=\"1\" stroke-dasharray=\"3 3\"/>",
+               "w": 540,
+               "h": 161
+              },
+              {
+               "type": "text",
+               "text": "0.415",
+               "name": "刻度/纵",
+               "style": "caption",
+               "color": "color/text/secondary",
+               "align": "right",
+               "w": 42,
+               "x": 0,
+               "y": -3
+              },
+              {
+               "type": "text",
+               "text": "0.410",
+               "name": "刻度/纵",
+               "style": "caption",
+               "color": "color/text/secondary",
+               "align": "right",
+               "w": 42,
+               "x": 0,
+               "y": 30
+              },
+              {
+               "type": "text",
+               "text": "0.405",
+               "name": "刻度/纵",
+               "style": "caption",
+               "color": "color/text/secondary",
+               "align": "right",
+               "w": 42,
+               "x": 0,
+               "y": 64
+              },
+              {
+               "type": "text",
+               "text": "0.400",
+               "name": "刻度/纵",
+               "style": "caption",
+               "color": "color/text/secondary",
+               "align": "right",
+               "w": 42,
+               "x": 0,
+               "y": 97
+              },
+              {
+               "type": "text",
+               "text": "0.395",
+               "name": "刻度/纵",
+               "style": "caption",
+               "color": "color/text/secondary",
+               "align": "right",
+               "w": 42,
+               "x": 0,
+               "y": 130
+              },
+              {
+               "type": "text",
+               "text": "14:31:05",
+               "name": "刻度/横",
+               "style": "caption",
+               "color": "color/text/secondary",
+               "align": "center",
+               "w": 80,
+               "x": 52,
+               "y": 147
+              },
+              {
+               "type": "text",
+               "text": "14:31:35",
+               "name": "刻度/横",
+               "style": "caption",
+               "color": "color/text/secondary",
+               "align": "center",
+               "w": 80,
+               "x": 250,
+               "y": 147
+              },
+              {
+               "type": "text",
+               "text": "14:32:05",
+               "name": "刻度/横",
+               "style": "caption",
+               "color": "color/text/secondary",
+               "align": "center",
+               "w": 80,
+               "x": 448,
+               "y": 147
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "layout": "vertical",
+         "name": "卡片/下拉菜单与悬浮提示",
+         "w": "fill",
+         "padding": [
+          14,
+          20,
+          20,
+          20
+         ],
+         "gap": 12,
+         "fill": "color/surface",
+         "stroke": "color/border",
+         "radius": "radius/md",
+         "children": [
+          {
+           "layout": "horizontal",
+           "name": "卡头",
+           "w": "fill",
+           "align": "spaceBetween",
+           "crossAlign": "center",
+           "children": [
+            {
+             "layout": "horizontal",
+             "name": "标题组",
+             "gap": 8,
+             "crossAlign": "center",
+             "children": [
+              {
+               "type": "text",
+               "text": "下拉菜单与悬浮提示",
+               "name": "标题",
+               "style": "body",
+               "weight": "bold"
+              },
+              {
+               "type": "text",
+               "text": "菜单一行 32;提示 = 时刻 + 每条曲线一行",
+               "style": "caption",
+               "color": "color/text/secondary"
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "layout": "horizontal",
+           "name": "菜单与提示",
+           "w": "fill",
+           "gap": 16,
+           "crossAlign": "start",
+           "children": [
+            {
+             "layout": "vertical",
+             "name": "图卡菜单",
+             "w": 232,
+             "h": "hug",
+             "padding": 4,
+             "fill": "color/surface",
+             "stroke": "color/border",
+             "radius": "radius/md",
+             "children": [
+              {
+               "layout": "horizontal",
+               "name": "项/自动（随数据）",
+               "w": "fill",
+               "h": 32,
+               "padding": [
+                0,
+                8
+               ],
+               "gap": 8,
+               "crossAlign": "center",
+               "fill": null,
+               "radius": "radius/sm",
+               "children": [
+                {
+                 "layout": "horizontal",
+                 "name": "单选圈",
+                 "w": 16,
+                 "h": 16,
+                 "align": "center",
+                 "crossAlign": "center",
+                 "stroke": "color/primary",
+                 "strokeWeight": 2,
+                 "radius": 8,
+                 "children": [
+                  {
+                   "type": "rect",
+                   "name": "点",
+                   "w": 8,
+                   "h": 8,
+                   "radius": 4,
+                   "fill": "color/primary"
+                  }
+                 ]
+                },
+                {
+                 "type": "text",
+                 "text": "自动（随数据）",
+                 "style": "body",
+                 "weight": "bold",
+                 "color": "color/text/primary",
+                 "grow": 1
+                }
+               ]
+              },
+              {
+               "layout": "horizontal",
+               "name": "项/从零开始",
+               "w": "fill",
+               "h": 32,
+               "padding": [
+                0,
+                8
+               ],
+               "gap": 8,
+               "crossAlign": "center",
+               "fill": null,
+               "radius": "radius/sm",
+               "children": [
+                {
+                 "layout": "horizontal",
+                 "name": "单选圈",
+                 "w": 16,
+                 "h": 16,
+                 "align": "center",
+                 "crossAlign": "center",
+                 "stroke": "color/primary",
+                 "strokeWeight": 1,
+                 "radius": 8,
+                 "children": []
+                },
+                {
+                 "type": "text",
+                 "text": "从零开始",
+                 "style": "body",
+                 "color": "color/text/primary",
+                 "grow": 1
+                }
+               ]
+              },
+              {
+               "layout": "horizontal",
+               "name": "项/固定量程…",
+               "w": "fill",
+               "h": 32,
+               "padding": [
+                0,
+                8
+               ],
+               "gap": 8,
+               "crossAlign": "center",
+               "fill": null,
+               "radius": "radius/sm",
+               "children": [
+                {
+                 "layout": "horizontal",
+                 "name": "单选圈",
+                 "w": 16,
+                 "h": 16,
+                 "align": "center",
+                 "crossAlign": "center",
+                 "stroke": "color/primary",
+                 "strokeWeight": 1,
+                 "radius": 8,
+                 "children": []
+                },
+                {
+                 "type": "text",
+                 "text": "固定量程…",
+                 "style": "body",
+                 "color": "color/text/primary",
+                 "grow": 1
+                }
+               ]
+              },
+              {
+               "layout": "horizontal",
+               "name": "项/恢复默认",
+               "w": "fill",
+               "h": 32,
+               "padding": [
+                0,
+                8
+               ],
+               "gap": 8,
+               "crossAlign": "center",
+               "fill": null,
+               "radius": "radius/sm",
+               "children": [
+                {
+                 "layout": "horizontal",
+                 "name": "单选圈",
+                 "w": 16,
+                 "h": 16,
+                 "align": "center",
+                 "crossAlign": "center",
+                 "stroke": "color/primary",
+                 "strokeWeight": 1,
+                 "radius": 8,
+                 "children": []
+                },
+                {
+                 "type": "text",
+                 "text": "恢复默认",
+                 "style": "body",
+                 "color": "color/text/primary",
+                 "grow": 1
+                }
+               ]
+              },
+              {
+               "layout": "horizontal",
+               "name": "分隔线",
+               "w": "fill",
+               "h": 9,
+               "padding": [
+                4,
+                0
+               ],
+               "crossAlign": "center",
+               "children": [
+                {
+                 "type": "rect",
+                 "name": "线",
+                 "w": "fill",
+                 "h": 1,
+                 "fill": "color/border"
+                }
+               ]
+              },
+              {
+               "layout": "horizontal",
+               "name": "项/移到分组",
+               "w": "fill",
+               "h": 32,
+               "padding": [
+                0,
+                8
+               ],
+               "gap": 8,
+               "crossAlign": "center",
+               "fill": null,
+               "radius": "radius/sm",
+               "children": [
+                {
+                 "type": "text",
+                 "text": "移到分组",
+                 "style": "body",
+                 "color": "color/text/primary",
+                 "grow": 1
+                },
+                {
+                 "type": "icon",
+                 "name": "图标/chevronRight",
+                 "svg": "<path d=\"m9 18 6-6-6-6\"/>",
+                 "size": 14,
+                 "color": "color/text/secondary"
+                }
+               ]
+              },
+              {
+               "layout": "horizontal",
+               "name": "项/不显示这张图的曲线",
+               "w": "fill",
+               "h": 32,
+               "padding": [
+                0,
+                8
+               ],
+               "gap": 8,
+               "crossAlign": "center",
+               "fill": null,
+               "radius": "radius/sm",
+               "children": [
+                {
+                 "type": "text",
+                 "text": "不显示这张图的曲线",
+                 "style": "body",
+                 "color": "color/danger",
+                 "grow": 1
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "layout": "vertical",
+             "name": "悬浮提示",
+             "w": 250,
+             "h": "hug",
+             "padding": [
+              10,
+              12
+             ],
+             "gap": 4,
+             "fill": "color/surface",
+             "stroke": "color/border",
+             "radius": "radius/md",
+             "children": [
+              {
+               "type": "text",
+               "text": "14:31:36",
+               "name": "时刻",
+               "style": "caption",
+               "color": "color/text/secondary"
+              },
+              {
+               "layout": "vertical",
+               "name": "曲线",
+               "w": "fill",
+               "children": [
+                {
+                 "layout": "horizontal",
+                 "name": "行/压力",
+                 "w": "fill",
+                 "h": 22,
+                 "gap": 8,
+                 "crossAlign": "center",
+                 "children": [
+                  {
+                   "type": "rect",
+                   "name": "圆点",
+                   "w": 8,
+                   "h": 8,
+                   "radius": 4,
+                   "fill": "color/chart/1"
+                  },
+                  {
+                   "type": "text",
+                   "text": "压力",
+                   "name": "名称",
+                   "style": "caption",
+                   "grow": 1
+                  },
+                  {
+                   "type": "text",
+                   "text": "0.4078",
+                   "name": "数值",
+                   "style": "caption",
+                   "weight": "bold",
+                   "mono": true
+                  },
+                  {
+                   "type": "text",
+                   "text": "MPa",
+                   "name": "单位",
+                   "style": "caption",
+                   "color": "color/text/secondary",
+                   "w": 48
+                  }
+                 ]
+                },
+                {
+                 "layout": "horizontal",
+                 "name": "行/密度",
+                 "w": "fill",
+                 "h": 22,
+                 "gap": 8,
+                 "crossAlign": "center",
+                 "children": [
+                  {
+                   "type": "rect",
+                   "name": "圆点",
+                   "w": 8,
+                   "h": 8,
+                   "radius": 4,
+                   "fill": "color/chart/3"
+                  },
+                  {
+                   "type": "text",
+                   "text": "密度",
+                   "name": "名称",
+                   "style": "caption",
+                   "grow": 1
+                  },
+                  {
+                   "type": "text",
+                   "text": "0.4021",
+                   "name": "数值",
+                   "style": "caption",
+                   "weight": "bold",
+                   "mono": true
+                  },
+                  {
+                   "type": "text",
+                   "text": "MPa",
+                   "name": "单位",
+                   "style": "caption",
+                   "color": "color/text/secondary",
+                   "w": 48
+                  }
+                 ]
+                },
+                {
+                 "layout": "horizontal",
+                 "name": "行/温度",
+                 "w": "fill",
+                 "h": 22,
+                 "gap": 8,
+                 "crossAlign": "center",
+                 "children": [
+                  {
+                   "type": "rect",
+                   "name": "圆点",
+                   "w": 8,
+                   "h": 8,
+                   "radius": 4,
+                   "fill": "color/chart/2"
+                  },
+                  {
+                   "type": "text",
+                   "text": "温度",
+                   "name": "名称",
+                   "style": "caption",
+                   "grow": 1
+                  },
+                  {
+                   "type": "text",
+                   "text": "24.31",
+                   "name": "数值",
+                   "style": "caption",
+                   "weight": "bold",
+                   "mono": true
+                  },
+                  {
+                   "type": "text",
+                   "text": "℃",
+                   "name": "单位",
+                   "style": "caption",
+                   "color": "color/text/secondary",
+                   "w": 48
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
             }
            ]
           }
@@ -6665,14 +7506,14 @@
    "name": "S00_组件.对话框",
    "note": "对话框:遮罩 40%,宽 520(报文类 640),在主区(侧栏右边)里水平、垂直都居中,多高都居中;标题 18 粗带图标,按钮靠右,主操作在最右。",
    "w": 1280,
-   "h": 1040,
+   "h": 1325,
    "layout": "none",
    "fill": "color/bg",
    "children": [
     {
      "name": "内容",
      "w": 1280,
-     "h": 1040,
+     "h": 1325,
      "layout": "vertical",
      "fill": "color/bg",
      "padding": 24,
@@ -8391,6 +9232,727 @@
       },
       {
        "layout": "horizontal",
+       "name": "趋势排",
+       "w": "fill",
+       "gap": 16,
+       "crossAlign": "start",
+       "children": [
+        {
+         "layout": "vertical",
+         "name": "卡片/趋势图卡",
+         "w": "fill",
+         "padding": [
+          14,
+          20,
+          20,
+          20
+         ],
+         "gap": 12,
+         "fill": "color/surface",
+         "stroke": "color/border",
+         "radius": "radius/md",
+         "children": [
+          {
+           "layout": "horizontal",
+           "name": "卡头",
+           "w": "fill",
+           "align": "spaceBetween",
+           "crossAlign": "center",
+           "children": [
+            {
+             "layout": "horizontal",
+             "name": "标题组",
+             "gap": 8,
+             "crossAlign": "center",
+             "children": [
+              {
+               "type": "text",
+               "text": "趋势图卡",
+               "name": "标题",
+               "style": "body",
+               "weight": "bold"
+              },
+              {
+               "type": "text",
+               "text": "每张图自己一根纵轴;虚线是联动时的准线",
+               "style": "caption",
+               "color": "color/text/secondary"
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "layout": "vertical",
+           "name": "图卡",
+           "w": 568,
+           "h": 209,
+           "padding": [
+            10,
+            14,
+            0,
+            14
+           ],
+           "gap": 2,
+           "fill": "color/surface",
+           "stroke": "color/border",
+           "radius": "radius/md",
+           "children": [
+            {
+             "layout": "horizontal",
+             "name": "卡头",
+             "w": "fill",
+             "h": 36,
+             "gap": 8,
+             "crossAlign": "center",
+             "children": [
+              {
+               "type": "icon",
+               "name": "图标/grip",
+               "svg": "<circle cx=\"9\" cy=\"12\" r=\"1\"/><circle cx=\"9\" cy=\"5\" r=\"1\"/><circle cx=\"9\" cy=\"19\" r=\"1\"/><circle cx=\"15\" cy=\"12\" r=\"1\"/><circle cx=\"15\" cy=\"5\" r=\"1\"/><circle cx=\"15\" cy=\"19\" r=\"1\"/>",
+               "size": 14,
+               "color": "color/text/secondary"
+              },
+              {
+               "type": "rect",
+               "name": "圆点",
+               "w": 8,
+               "h": 8,
+               "radius": 4,
+               "fill": "color/chart/1"
+              },
+              {
+               "type": "text",
+               "text": "压力",
+               "style": "body",
+               "weight": "bold"
+              },
+              {
+               "type": "rect",
+               "name": "圆点",
+               "w": 8,
+               "h": 8,
+               "radius": 4,
+               "fill": "color/chart/3"
+              },
+              {
+               "type": "text",
+               "text": "密度",
+               "style": "body",
+               "weight": "bold"
+              },
+              {
+               "type": "text",
+               "text": "MPa",
+               "style": "caption",
+               "color": "color/text/secondary"
+              },
+              {
+               "layout": "horizontal",
+               "name": "撑开",
+               "h": 1,
+               "grow": 1,
+               "children": []
+              },
+              {
+               "type": "text",
+               "text": "0.4070",
+               "name": "当前值",
+               "style": "body",
+               "mono": true
+              },
+              {
+               "type": "text",
+               "text": "0.4000",
+               "name": "当前值",
+               "style": "body",
+               "mono": true
+              },
+              {
+               "type": "text",
+               "text": "0.395 ~ 0.415",
+               "name": "量程",
+               "style": "caption",
+               "color": "color/text/secondary"
+              },
+              {
+               "layout": "horizontal",
+               "name": "图标按钮/更多",
+               "w": 28,
+               "h": 28,
+               "align": "center",
+               "crossAlign": "center",
+               "fill": null,
+               "stroke": null,
+               "radius": "radius/sm",
+               "children": [
+                {
+                 "type": "icon",
+                 "name": "图标/more",
+                 "svg": "<circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/><circle cx=\"5\" cy=\"12\" r=\"1\"/>",
+                 "size": 16,
+                 "color": "color/text/secondary"
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "name": "图表",
+             "layout": "none",
+             "w": 540,
+             "h": 161,
+             "clip": false,
+             "children": [
+              {
+               "type": "svg",
+               "name": "曲线",
+               "svg": "<line x1=\"52\" y1=\"6\" x2=\"528\" y2=\"6\" stroke=\"{{hex:color/border}}\" stroke-width=\"1\"/><line x1=\"52\" y1=\"39\" x2=\"528\" y2=\"39\" stroke=\"{{hex:color/border}}\" stroke-width=\"1\"/><line x1=\"52\" y1=\"73\" x2=\"528\" y2=\"73\" stroke=\"{{hex:color/border}}\" stroke-width=\"1\"/><line x1=\"52\" y1=\"106\" x2=\"528\" y2=\"106\" stroke=\"{{hex:color/border}}\" stroke-width=\"1\"/><line x1=\"52\" y1=\"139\" x2=\"528\" y2=\"139\" stroke=\"{{hex:color/border}}\" stroke-width=\"1\"/><polyline points=\"52,78.4 60,79 68,73 76,70.7 84,79.9 92,84.4 100,93.1 108,89.1 117,85.4 125,77 133,67.5 141,67 149,65.1 157,61.3 165,52.5 173,47 181,42.2 189,41.9 197,39.9 205,34.8 213,35.1 221,44 229,51.5 238,53.6 246,56.8 254,47.3 262,45 270,44.1 278,50.9 286,43.4 294,37.7 302,36.6 310,34.6 318,40.5 326,47.6 334,56.3 342,60.8 351,51.8 359,58.9 367,49.8 375,54.8 383,49.2 391,46.2 399,45.5 407,43.6 415,49.5 423,43.7 431,51.2 439,46 447,48.9 455,55.8 463,63 472,55.2 480,59.3 488,65.3 496,61 504,51.5 512,56.5 520,63.8 528,59.4\" fill=\"none\" stroke=\"{{hex:color/chart/1}}\" stroke-width=\"2\"/><polyline points=\"52,101.2 60,111 68,107.5 76,106.6 84,104.8 92,113.8 100,116.8 108,119.3 117,116.7 125,106.9 133,101.1 141,105.9 149,109.1 157,104.6 165,99.6 173,102.3 181,94.7 189,103.5 197,93.9 205,84.1 213,91.8 221,85.9 229,85.8 238,90 246,95.6 254,97.2 262,103.5 270,109.7 278,101.4 286,107 294,103.9 302,102.6 310,102 318,105.4 326,113.8 334,109.6 342,118.5 351,113.3 359,114.4 367,107.4 375,100.6 383,106.6 391,108.5 399,102.3 407,109.1 415,114.2 423,123.7 431,127.1 439,135.5 447,131.7 455,138 463,137.5 472,137.2 480,127.6 488,123.8 496,129.6 504,127.5 512,128 520,127.5 528,127.8\" fill=\"none\" stroke=\"{{hex:color/chart/3}}\" stroke-width=\"2\"/><line x1=\"300\" y1=\"6\" x2=\"300\" y2=\"139\" stroke=\"{{hex:color/text/secondary}}\" stroke-width=\"1\" stroke-dasharray=\"3 3\"/>",
+               "w": 540,
+               "h": 161
+              },
+              {
+               "type": "text",
+               "text": "0.415",
+               "name": "刻度/纵",
+               "style": "caption",
+               "color": "color/text/secondary",
+               "align": "right",
+               "w": 42,
+               "x": 0,
+               "y": -3
+              },
+              {
+               "type": "text",
+               "text": "0.410",
+               "name": "刻度/纵",
+               "style": "caption",
+               "color": "color/text/secondary",
+               "align": "right",
+               "w": 42,
+               "x": 0,
+               "y": 30
+              },
+              {
+               "type": "text",
+               "text": "0.405",
+               "name": "刻度/纵",
+               "style": "caption",
+               "color": "color/text/secondary",
+               "align": "right",
+               "w": 42,
+               "x": 0,
+               "y": 64
+              },
+              {
+               "type": "text",
+               "text": "0.400",
+               "name": "刻度/纵",
+               "style": "caption",
+               "color": "color/text/secondary",
+               "align": "right",
+               "w": 42,
+               "x": 0,
+               "y": 97
+              },
+              {
+               "type": "text",
+               "text": "0.395",
+               "name": "刻度/纵",
+               "style": "caption",
+               "color": "color/text/secondary",
+               "align": "right",
+               "w": 42,
+               "x": 0,
+               "y": 130
+              },
+              {
+               "type": "text",
+               "text": "14:31:05",
+               "name": "刻度/横",
+               "style": "caption",
+               "color": "color/text/secondary",
+               "align": "center",
+               "w": 80,
+               "x": 52,
+               "y": 147
+              },
+              {
+               "type": "text",
+               "text": "14:31:35",
+               "name": "刻度/横",
+               "style": "caption",
+               "color": "color/text/secondary",
+               "align": "center",
+               "w": 80,
+               "x": 250,
+               "y": 147
+              },
+              {
+               "type": "text",
+               "text": "14:32:05",
+               "name": "刻度/横",
+               "style": "caption",
+               "color": "color/text/secondary",
+               "align": "center",
+               "w": 80,
+               "x": 448,
+               "y": 147
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "layout": "vertical",
+         "name": "卡片/下拉菜单与悬浮提示",
+         "w": "fill",
+         "padding": [
+          14,
+          20,
+          20,
+          20
+         ],
+         "gap": 12,
+         "fill": "color/surface",
+         "stroke": "color/border",
+         "radius": "radius/md",
+         "children": [
+          {
+           "layout": "horizontal",
+           "name": "卡头",
+           "w": "fill",
+           "align": "spaceBetween",
+           "crossAlign": "center",
+           "children": [
+            {
+             "layout": "horizontal",
+             "name": "标题组",
+             "gap": 8,
+             "crossAlign": "center",
+             "children": [
+              {
+               "type": "text",
+               "text": "下拉菜单与悬浮提示",
+               "name": "标题",
+               "style": "body",
+               "weight": "bold"
+              },
+              {
+               "type": "text",
+               "text": "菜单一行 32;提示 = 时刻 + 每条曲线一行",
+               "style": "caption",
+               "color": "color/text/secondary"
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "layout": "horizontal",
+           "name": "菜单与提示",
+           "w": "fill",
+           "gap": 16,
+           "crossAlign": "start",
+           "children": [
+            {
+             "layout": "vertical",
+             "name": "图卡菜单",
+             "w": 232,
+             "h": "hug",
+             "padding": 4,
+             "fill": "color/surface",
+             "stroke": "color/border",
+             "radius": "radius/md",
+             "children": [
+              {
+               "layout": "horizontal",
+               "name": "项/自动（随数据）",
+               "w": "fill",
+               "h": 32,
+               "padding": [
+                0,
+                8
+               ],
+               "gap": 8,
+               "crossAlign": "center",
+               "fill": null,
+               "radius": "radius/sm",
+               "children": [
+                {
+                 "layout": "horizontal",
+                 "name": "单选圈",
+                 "w": 16,
+                 "h": 16,
+                 "align": "center",
+                 "crossAlign": "center",
+                 "stroke": "color/primary",
+                 "strokeWeight": 2,
+                 "radius": 8,
+                 "children": [
+                  {
+                   "type": "rect",
+                   "name": "点",
+                   "w": 8,
+                   "h": 8,
+                   "radius": 4,
+                   "fill": "color/primary"
+                  }
+                 ]
+                },
+                {
+                 "type": "text",
+                 "text": "自动（随数据）",
+                 "style": "body",
+                 "weight": "bold",
+                 "color": "color/text/primary",
+                 "grow": 1
+                }
+               ]
+              },
+              {
+               "layout": "horizontal",
+               "name": "项/从零开始",
+               "w": "fill",
+               "h": 32,
+               "padding": [
+                0,
+                8
+               ],
+               "gap": 8,
+               "crossAlign": "center",
+               "fill": null,
+               "radius": "radius/sm",
+               "children": [
+                {
+                 "layout": "horizontal",
+                 "name": "单选圈",
+                 "w": 16,
+                 "h": 16,
+                 "align": "center",
+                 "crossAlign": "center",
+                 "stroke": "color/primary",
+                 "strokeWeight": 1,
+                 "radius": 8,
+                 "children": []
+                },
+                {
+                 "type": "text",
+                 "text": "从零开始",
+                 "style": "body",
+                 "color": "color/text/primary",
+                 "grow": 1
+                }
+               ]
+              },
+              {
+               "layout": "horizontal",
+               "name": "项/固定量程…",
+               "w": "fill",
+               "h": 32,
+               "padding": [
+                0,
+                8
+               ],
+               "gap": 8,
+               "crossAlign": "center",
+               "fill": null,
+               "radius": "radius/sm",
+               "children": [
+                {
+                 "layout": "horizontal",
+                 "name": "单选圈",
+                 "w": 16,
+                 "h": 16,
+                 "align": "center",
+                 "crossAlign": "center",
+                 "stroke": "color/primary",
+                 "strokeWeight": 1,
+                 "radius": 8,
+                 "children": []
+                },
+                {
+                 "type": "text",
+                 "text": "固定量程…",
+                 "style": "body",
+                 "color": "color/text/primary",
+                 "grow": 1
+                }
+               ]
+              },
+              {
+               "layout": "horizontal",
+               "name": "项/恢复默认",
+               "w": "fill",
+               "h": 32,
+               "padding": [
+                0,
+                8
+               ],
+               "gap": 8,
+               "crossAlign": "center",
+               "fill": null,
+               "radius": "radius/sm",
+               "children": [
+                {
+                 "layout": "horizontal",
+                 "name": "单选圈",
+                 "w": 16,
+                 "h": 16,
+                 "align": "center",
+                 "crossAlign": "center",
+                 "stroke": "color/primary",
+                 "strokeWeight": 1,
+                 "radius": 8,
+                 "children": []
+                },
+                {
+                 "type": "text",
+                 "text": "恢复默认",
+                 "style": "body",
+                 "color": "color/text/primary",
+                 "grow": 1
+                }
+               ]
+              },
+              {
+               "layout": "horizontal",
+               "name": "分隔线",
+               "w": "fill",
+               "h": 9,
+               "padding": [
+                4,
+                0
+               ],
+               "crossAlign": "center",
+               "children": [
+                {
+                 "type": "rect",
+                 "name": "线",
+                 "w": "fill",
+                 "h": 1,
+                 "fill": "color/border"
+                }
+               ]
+              },
+              {
+               "layout": "horizontal",
+               "name": "项/移到分组",
+               "w": "fill",
+               "h": 32,
+               "padding": [
+                0,
+                8
+               ],
+               "gap": 8,
+               "crossAlign": "center",
+               "fill": null,
+               "radius": "radius/sm",
+               "children": [
+                {
+                 "type": "text",
+                 "text": "移到分组",
+                 "style": "body",
+                 "color": "color/text/primary",
+                 "grow": 1
+                },
+                {
+                 "type": "icon",
+                 "name": "图标/chevronRight",
+                 "svg": "<path d=\"m9 18 6-6-6-6\"/>",
+                 "size": 14,
+                 "color": "color/text/secondary"
+                }
+               ]
+              },
+              {
+               "layout": "horizontal",
+               "name": "项/不显示这张图的曲线",
+               "w": "fill",
+               "h": 32,
+               "padding": [
+                0,
+                8
+               ],
+               "gap": 8,
+               "crossAlign": "center",
+               "fill": null,
+               "radius": "radius/sm",
+               "children": [
+                {
+                 "type": "text",
+                 "text": "不显示这张图的曲线",
+                 "style": "body",
+                 "color": "color/danger",
+                 "grow": 1
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "layout": "vertical",
+             "name": "悬浮提示",
+             "w": 250,
+             "h": "hug",
+             "padding": [
+              10,
+              12
+             ],
+             "gap": 4,
+             "fill": "color/surface",
+             "stroke": "color/border",
+             "radius": "radius/md",
+             "children": [
+              {
+               "type": "text",
+               "text": "14:31:36",
+               "name": "时刻",
+               "style": "caption",
+               "color": "color/text/secondary"
+              },
+              {
+               "layout": "vertical",
+               "name": "曲线",
+               "w": "fill",
+               "children": [
+                {
+                 "layout": "horizontal",
+                 "name": "行/压力",
+                 "w": "fill",
+                 "h": 22,
+                 "gap": 8,
+                 "crossAlign": "center",
+                 "children": [
+                  {
+                   "type": "rect",
+                   "name": "圆点",
+                   "w": 8,
+                   "h": 8,
+                   "radius": 4,
+                   "fill": "color/chart/1"
+                  },
+                  {
+                   "type": "text",
+                   "text": "压力",
+                   "name": "名称",
+                   "style": "caption",
+                   "grow": 1
+                  },
+                  {
+                   "type": "text",
+                   "text": "0.4078",
+                   "name": "数值",
+                   "style": "caption",
+                   "weight": "bold",
+                   "mono": true
+                  },
+                  {
+                   "type": "text",
+                   "text": "MPa",
+                   "name": "单位",
+                   "style": "caption",
+                   "color": "color/text/secondary",
+                   "w": 48
+                  }
+                 ]
+                },
+                {
+                 "layout": "horizontal",
+                 "name": "行/密度",
+                 "w": "fill",
+                 "h": 22,
+                 "gap": 8,
+                 "crossAlign": "center",
+                 "children": [
+                  {
+                   "type": "rect",
+                   "name": "圆点",
+                   "w": 8,
+                   "h": 8,
+                   "radius": 4,
+                   "fill": "color/chart/3"
+                  },
+                  {
+                   "type": "text",
+                   "text": "密度",
+                   "name": "名称",
+                   "style": "caption",
+                   "grow": 1
+                  },
+                  {
+                   "type": "text",
+                   "text": "0.4021",
+                   "name": "数值",
+                   "style": "caption",
+                   "weight": "bold",
+                   "mono": true
+                  },
+                  {
+                   "type": "text",
+                   "text": "MPa",
+                   "name": "单位",
+                   "style": "caption",
+                   "color": "color/text/secondary",
+                   "w": 48
+                  }
+                 ]
+                },
+                {
+                 "layout": "horizontal",
+                 "name": "行/温度",
+                 "w": "fill",
+                 "h": 22,
+                 "gap": 8,
+                 "crossAlign": "center",
+                 "children": [
+                  {
+                   "type": "rect",
+                   "name": "圆点",
+                   "w": 8,
+                   "h": 8,
+                   "radius": 4,
+                   "fill": "color/chart/2"
+                  },
+                  {
+                   "type": "text",
+                   "text": "温度",
+                   "name": "名称",
+                   "style": "caption",
+                   "grow": 1
+                  },
+                  {
+                   "type": "text",
+                   "text": "24.31",
+                   "name": "数值",
+                   "style": "caption",
+                   "weight": "bold",
+                   "mono": true
+                  },
+                  {
+                   "type": "text",
+                   "text": "℃",
+                   "name": "单位",
+                   "style": "caption",
+                   "color": "color/text/secondary",
+                   "w": 48
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "layout": "horizontal",
        "name": "下排",
        "w": "fill",
        "gap": 16,
@@ -9054,7 +10616,7 @@
      "x": 0,
      "y": 0,
      "w": 1280,
-     "h": 1040,
+     "h": 1325,
      "fill": "color/scrim",
      "opacity": 0.4
     },
@@ -9064,7 +10626,7 @@
      "x": 240,
      "y": 0,
      "w": 1040,
-     "h": 1040,
+     "h": 1325,
      "fill": null,
      "align": "center",
      "crossAlign": "center",

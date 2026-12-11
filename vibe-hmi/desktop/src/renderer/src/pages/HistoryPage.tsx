@@ -298,12 +298,14 @@ export function HistoryPage() {
                 <LegendItem key={item.name} name={item.name} color={item.color ?? palette[0]} />
               ))}
             </div>
-            {/* 曲线固定 318 高：上面 16、下面 30 留给刻度；横轴四个时刻 */}
+            {/* 曲线固定 318 高：上面 16、下面 30 留给刻度；横轴四个时刻。
+                读数最大的一条比其余各条都大 10 倍以上时（比如微水 ≈486 对压力 0.4）它单独画在右纵轴上（用户 2026-12-04 选的） */}
             <TrendChart
               series={series}
               yName={only}
               height={318}
               showLegend={false}
+              splitRightAxis
               xWindow={
                 period?.start_time && period.end_time
                   ? [dayjs(period.start_time).valueOf(), dayjs(period.end_time).valueOf()]
@@ -354,7 +356,7 @@ export function buildCsv(rows: HistoryRow[], params: HistoryParam[], deviceName:
   const body = [...byTime].map(([time, values]) => [
     `="${time}"`,
     deviceName,
-    // 没采到的留空；采到了但读失败（null）写 NaN
+    // 没采到的留空；设备回的是 NaN 的（库里存成 null）写 NaN
     ...names.map((name) => {
       const value = values.get(name)
       return value === undefined ? '' : value === null ? 'NaN' : value.toFixed(4)

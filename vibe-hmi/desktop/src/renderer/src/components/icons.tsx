@@ -11,6 +11,7 @@ import {
   ChevronLeft as ChevronLeftIcon,
   Clock as ClockIcon,
   ChevronRight as ChevronRightIcon,
+  ChevronUp as ChevronUpIcon,
   CircleCheck as CircleCheckIcon,
   CircleDashed as CircleDashedIcon,
   CircleX as CircleXIcon,
@@ -19,9 +20,11 @@ import {
   Cpu as CpuIcon,
   Database as DatabaseIcon,
   Download as DownloadIcon,
+  Ellipsis as EllipsisIcon,
   Eraser as EraserIcon,
   FolderOpen as FolderOpenIcon,
   Gauge as GaugeIcon,
+  GripVertical as GripVerticalIcon,
   History as HistoryIcon,
   Inbox as InboxIcon,
   Info as InfoIcon,
@@ -38,6 +41,7 @@ import {
   Search as SearchIcon,
   Settings as SettingsIcon,
   ShieldCheck as ShieldCheckIcon,
+  SkipForward as SkipForwardIcon,
   SlidersHorizontal as SlidersHorizontalIcon,
   Sun as SunIcon,
   Trash2 as Trash2Icon,
@@ -126,3 +130,8 @@ export const Cpu = at16(CpuIcon)
 export const Save = at16(SaveIcon)
 export const Bookmark = at16(BookmarkIcon)
 export const X = at16(XIcon)
+// 趋势区的图卡（2026-12-04）：拖动排序的把手、"更多"菜单、收起 / 展开、"回到最新"
+export const GripVertical = at16(GripVerticalIcon)
+export const Ellipsis = at16(EllipsisIcon)
+export const ChevronUp = at16(ChevronUpIcon)
+export const SkipForward = at16(SkipForwardIcon)

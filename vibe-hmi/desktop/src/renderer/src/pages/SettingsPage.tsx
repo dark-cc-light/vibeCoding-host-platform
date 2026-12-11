@@ -351,7 +351,12 @@ export function SettingsPage() {
               : dash}
           </InfoRow>
           <InfoRow labelWidth={88} label="时间范围" mono>
-            {summary ? (summary.oldest ? `${summary.oldest} ～ ${summary.newest}` : '库里还没有记录') : dash}
+            {/* 只到秒，和设计稿一样（后台给的时间带着毫秒） */}
+            {summary
+              ? summary.oldest && summary.newest
+                ? `${summary.oldest.slice(0, 19)} ～ ${summary.newest.slice(0, 19)}`
+                : '库里还没有记录'
+              : dash}
           </InfoRow>
           <InfoRow labelWidth={88} label="占用空间">
             {summary ? `${formatBytes(summary.db_bytes)}（save/history.db）` : dash}

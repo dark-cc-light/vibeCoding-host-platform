@@ -284,13 +284,17 @@ const designDark: MappingAlgorithm = (seed, map) => ({
 })
 
 /**
- * 趋势图里每条曲线的颜色（实时监控、历史数据）：和设计稿的 chart/1～6 一致——主色、成功、警告、危险，再补紫、青。
- * 超过六条就循环着用。
+ * 趋势图里每条曲线的颜色（实时监控、历史数据）：和设计稿的 chart/1～10 一致（`design/figma/design/tokens.json`）——
+ * 主色、成功、警告、危险，再补紫、青、品红、青灰、橄榄绿、紫红。2026-12-04 从 6 个补到 10 个：十条以内各不相同；
+ * 取用时按曲线的序号（`index % 长度`），参数超过 10 个时接着循环（第 1 条和第 11 条同色）。
+ * 第三条用的是设计稿里曲线专用的 #b06000（比警告文字色 #995200 亮一点），不是 colorWarning。
  */
 export function chartColors(dark: boolean): string[] {
   const token = dark ? DARK : LIGHT
-  const extra = dark ? ['#a78bfa', '#2dd4bf'] : ['#6f42c1', '#0e7c86']
-  return [token.colorPrimary, token.colorSuccess, token.colorWarning, token.colorError, extra[0], extra[1]]
+  const extra = dark
+    ? ['#a78bfa', '#2dd4bf', '#eb2f96', '#a8b1c0', '#a3c63a', '#e879f9']
+    : ['#6f42c1', '#0e7c86', '#c41d7f', '#5b6b7f', '#6b8e00', '#a21caf']
+  return [token.colorPrimary, token.colorSuccess, dark ? token.colorWarning : '#b06000', token.colorError, ...extra]
 }
 
 /**

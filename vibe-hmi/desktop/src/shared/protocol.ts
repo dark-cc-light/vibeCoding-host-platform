@@ -53,7 +53,10 @@ export interface BackendEvents {
    * 协议层请求-应答收到的帧不在这里，走 log.line
    */
   'serial.frame': { hex: string; at: number }
-  /** 一轮轮询结束：values 的键是参数名，读失败的 value 为 null */
+  /**
+   * 一轮轮询结束：values 的键是参数名，读失败的 value 为 null；
+   * 读到了、但设备回的不是有限数（传感器没启动时回 NaN）的 value 是文字 "NaN"（见 SpecialValue），ok 仍是 true
+   */
   'poll.tick': { device_id: string; /** 这一轮读完的时刻（Unix 时间戳，毫秒） */ at: number; values: Record<string, ParamValue> }
   /** 轮询自己停了（例如串口断开） */
   'poll.stopped': { reason: string }
@@ -88,9 +91,15 @@ export interface SerialStats {
   tx_failures: number
 }
 
+/**
+ * 设备回的读数不是有限数时后台写成的文字（写法和 JavaScript 的一样）。这也是设备给的数，照实显示，不算读取失败；
+ * JSON 里放不了 NaN 这类数，所以后台（poller._for_ui）换成了文字
+ */
+export type SpecialValue = 'NaN' | 'Infinity' | '-Infinity'
+
 export interface ParamValue {
   ok: boolean
-  /** 读失败时为 null */
-  value: number | null
+  /** 读失败时为 null；读到了但不是有限数时是 "NaN" 这样的文字（SpecialValue） */
+  value: number | SpecialValue | null
   error: string
 }

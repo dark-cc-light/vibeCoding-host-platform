@@ -19,7 +19,7 @@ const TONE = {
   primary: { color: C.primary, soft: C.soft },
   default: { color: C.sub, soft: C.alt },
 };
-const CHART = ['color/chart/1', 'color/chart/2', 'color/chart/3', 'color/chart/4', 'color/chart/5', 'color/chart/6'];
+const CHART = ['color/chart/1', 'color/chart/2', 'color/chart/3', 'color/chart/4', 'color/chart/5', 'color/chart/6', 'color/chart/7', 'color/chart/8', 'color/chart/9', 'color/chart/10'];
 
 // 图标:Lucide 的线稿路径(24×24 视图盒),构建器会把它们包成描边的 svg
 const ICON = {
@@ -71,6 +71,11 @@ const ICON = {
   bookmark: '<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>',
   x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
   copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+  // 趋势区(2026-12-04):收起点位卡、图卡头的"更多"和拖动把手、"回到最新"
+  chevronUp: '<path d="m18 15-6-6-6 6"/>',
+  more: '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
+  grip: '<circle cx="9" cy="12" r="1"/><circle cx="9" cy="5" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="19" r="1"/>',
+  skipForward: '<polygon points="5 4 15 12 5 20 5 4"/><line x1="19" x2="19" y1="5" y2="19"/>',
 };
 
 /* ---------------- 基础 ---------------- */
@@ -310,7 +315,9 @@ function MetricGrid(list, cols = 4) {
 
 /**
  * 折线图:固定大小的画框里放一段 svg(网格线 + 折线)和刻度文字。
- * series: [{ color: 'color/chart/N', points: [[x, y], …] }],坐标是画框里的像素
+ * series: [{ color: 'color/chart/N', points: [[x, y], …] }],坐标是画框里的像素。
+ * cursorX 是一条竖虚线(联动时的准线)的横坐标;yLabels / yLabelsRight 是左边 / 右边最外那根纵轴的刻度,
+ * yLabelsOuter / yLabelsRightOuter 是往里第二根的(叠加模式每个分组一根纵轴,这时 left / right 要留出两列刻度的宽度)
  */
 function Chart(o) {
   const w = o.w || 960;
@@ -328,10 +335,27 @@ function Chart(o) {
   (o.series || []).forEach((s) => {
     marks.push('<polyline points="' + s.points.map((p) => p[0] + ',' + Math.round(p[1] * 10) / 10).join(' ') + '" fill="none" stroke="{{hex:' + (s.color || CHART[0]) + '}}" stroke-width="2"/>');
   });
+  if (o.cursorX != null) marks.push('<line x1="' + o.cursorX + '" y1="' + Tp + '" x2="' + o.cursorX + '" y2="' + B + '" stroke="{{hex:color/text/secondary}}" stroke-width="1" stroke-dasharray="3 3"/>');
   const kids = [{ type: 'svg', name: '曲线', svg: marks.join(''), w, h }];
+  // 有第二根纵轴的那一边,最外那根的刻度往里挪 40,给第二根让位置
+  const shiftL = o.yLabelsOuter ? 40 : 0;
+  const shiftR = o.yLabelsRightOuter ? 40 : 0;
+  (o.yLabelsOuter || []).forEach((label, i) => {
+    const y = Tp + (i / (Math.max(o.yLabelsOuter.length, 2) - 1)) * (B - Tp);
+    kids.push(T(label, { style: 'caption', color: C.sub, w: L - 10 - shiftL - 4, x: 0, y: Math.round(y - 9), align: 'right', name: '刻度/纵内' }));
+  });
   (o.yLabels || []).forEach((label, i) => {
     const y = Tp + (i / (Math.max(o.yLabels.length, 2) - 1)) * (B - Tp);
-    kids.push(T(label, { style: 'caption', color: C.sub, w: L - 10, x: 0, y: Math.round(y - 9), align: 'right', name: '刻度/纵' }));
+    kids.push(T(label, { style: 'caption', color: C.sub, w: L - 10 - shiftL, x: shiftL, y: Math.round(y - 9), align: 'right', name: '刻度/纵' }));
+  });
+  // 右纵轴的刻度(yLabelsRight):和网格线一一对齐,靠左写在图区右边;第二根(yLabelsRightOuter)再往右 40
+  (o.yLabelsRight || []).forEach((label, i) => {
+    const y = Tp + (i / (Math.max(o.yLabelsRight.length, 2) - 1)) * (B - Tp);
+    kids.push(T(label, { style: 'caption', color: C.sub, w: w - R - 10 - shiftR - 4, x: R + 10, y: Math.round(y - 9), align: 'left', name: '刻度/纵右' }));
+  });
+  (o.yLabelsRightOuter || []).forEach((label, i) => {
+    const y = Tp + (i / (Math.max(o.yLabelsRightOuter.length, 2) - 1)) * (B - Tp);
+    kids.push(T(label, { style: 'caption', color: C.sub, w: w - R - 50, x: R + 50, y: Math.round(y - 9), align: 'left', name: '刻度/纵右外' }));
   });
   (o.xLabels || []).forEach((label) => {
     kids.push(T(label.label, { style: 'caption', color: C.sub, w: 80, x: Math.round(label.at - 40), y: B + 8, align: 'center', name: '刻度/横' }));
@@ -345,6 +369,71 @@ function LegendItem(name, color, active = true) {
     { type: 'rect', name: '圆点', w: 8, h: 8, radius: 4, fill: color, ...(active ? {} : { opacity: 0.4 }) },
     T(name, { style: 'caption', color: active ? C.text : C.sub, ...(active ? {} : { opacity: 0.7 }) }),
   ], { name: '图例/' + name, h: 28, padding: [0, 8], gap: 6, crossAlign: 'center', radius: 'radius/sm', fill: active ? C.alt : null });
+}
+
+/**
+ * 下拉菜单(画的是展开的样子):浮在页面上的一列,配合 overlay 的 x / y 摆到按钮下面;不写 x / y 就是摆在页面里的一块样例。
+ * items 里每一项:{ kind: 'item' | 'check' | 'radio' | 'caption' | 'sep' | 'footer', label, labels(footer:一行里的几个文字按钮), checked, active(灰底,表示停在上面), bold, danger, trail(右边的小字), sub(右边的箭头) }
+ */
+function Menu(items, o = {}) {
+  const rows = items.map((it) => {
+    if (it.kind === 'sep') return Row([{ type: 'rect', name: '线', w: 'fill', h: 1, fill: C.border }], { name: '分隔线', w: 'fill', h: 9, padding: [4, 0], crossAlign: 'center' });
+    // 底部一行文字按钮(全选 / 全不选 这种),两头对齐
+    if (it.kind === 'footer') return Row((it.labels || []).map((l) => T(l, { style: 'caption', color: C.primary, name: '操作/' + l })), { name: '底部操作', w: 'fill', h: 32, padding: [0, 8], gap: 16, align: 'spaceBetween', crossAlign: 'center' });
+    if (it.kind === 'caption') return Row([T(it.label, { style: 'caption', color: C.sub })], { name: '说明/' + it.label, w: 'fill', h: 28, padding: [0, 8], crossAlign: 'center' });
+    // 单选用"圈 + 点",和复选框区分开
+    const mark = it.kind === 'radio'
+      ? Row(it.checked ? [{ type: 'rect', name: '点', w: 8, h: 8, radius: 4, fill: C.primary }] : [], { name: '单选圈', w: 16, h: 16, radius: 8, align: 'center', crossAlign: 'center', stroke: C.primary, strokeWeight: it.checked ? 2 : 1 })
+      : it.kind === 'check' ? Checkbox(it.checked) : null;
+    return Row([
+      mark,
+      T(it.label, { grow: 1, bold: !!it.bold || it.kind === 'radio' && !!it.checked, color: it.danger ? C.danger : C.text }),
+      it.trail ? T(it.trail, { style: 'caption', color: C.sub }) : null,
+      it.sub ? Icon('chevronRight', 14) : null,
+    ], { name: '项/' + it.label, w: 'fill', h: 32, padding: [0, 8], gap: 8, crossAlign: 'center', radius: 'radius/sm', fill: it.active ? C.alt : null });
+  });
+  if (o.plain) return Col(rows, { name: o.name || '菜单项', w: o.w || 'fill', h: o.h || 'hug', ...(o.scroll ? { scroll: true } : {}) });
+  return Col(rows, {
+    name: o.name || '菜单', x: o.x, y: o.y, w: o.w || 220, h: o.h || 'hug', padding: 4, fill: C.surface, stroke: C.border, radius: 'radius/md',
+    ...(o.scroll ? { scroll: true } : {}),
+  });
+}
+
+/** 悬浮提示(趋势图联动的那种):第一行是时刻,下面每条曲线一行——色点、名称、数值、单位。配合 overlay 的 x / y 摆 */
+function Tooltip(o) {
+  return Col([
+    T(o.title, { style: 'caption', color: C.sub, name: '时刻' }),
+    Col((o.rows || []).map((r) => Row([
+      { type: 'rect', name: '圆点', w: 8, h: 8, radius: 4, fill: r.color },
+      T(r.name, { style: 'caption', grow: 1, name: '名称' }),
+      T(r.value, { style: 'caption', mono: true, bold: true, name: '数值' }),
+      r.unit ? T(r.unit, { style: 'caption', color: C.sub, w: 48, name: '单位' }) : null,
+    ], { name: '行/' + r.name, w: 'fill', h: 22, gap: 8, crossAlign: 'center' })), { name: '曲线', w: 'fill' }),
+  ], { name: o.name || '悬浮提示', x: o.x, y: o.y, w: o.w || 250, h: 'hug', padding: [10, 12], gap: 4, fill: C.surface, stroke: C.border, radius: 'radius/md' });
+}
+
+/**
+ * 趋势图卡(实时监控分组分图里的一张,2026-12-04):头 = 拖动把手、色点 + 名称、单位 …… 当前值、量程、"更多";下面是一张小图,自己一根纵轴。
+ * o: { title: [{ name, color, hide(只画色点) }], unit, values: ['0.4070', …], range: '0.39 ~ 0.43', w, h, chart: 交给 Chart 的其余参数(series、yLabels、xLabels、cursorX…,left / right 也能在这边改) }
+ */
+function TrendCard(o) {
+  const names = [].concat(o.title || []);
+  const head = Row([
+    Icon('grip', 14),
+    ...names.filter((c) => c.hide).slice(0, 4).map((c) => ({ type: 'rect', name: '圆点', w: 8, h: 8, radius: 4, fill: c.color })),
+    ...names.filter((c) => !c.hide).slice(0, 2).flatMap((c) => [{ type: 'rect', name: '圆点', w: 8, h: 8, radius: 4, fill: c.color }, T(c.name, { bold: true })]),
+    names.length > 2 ? T(names.length + ' 条曲线', { bold: true }) : null,
+    o.unit ? T(o.unit, { style: 'caption', color: C.sub }) : null,
+    Row([], { name: '撑开', grow: 1, h: 1 }),
+    ...(o.values || []).map((v) => T(v, { mono: true, name: '当前值' })),
+    T(o.range, { style: 'caption', color: C.sub, name: '量程' }),
+    IconButton('more', { size: 16, w: 28, h: 28, fill: null, stroke: null, name: '更多' }),
+  ], { name: '卡头', w: 'fill', h: 36, gap: 8, crossAlign: 'center' });
+  // 图高 = 卡高 - 上边距 10 - 卡头 36 - 间隔 2
+  // 图比卡窄两边的内边距(各 14)
+  return Col([head, Chart(Object.assign({ w: o.w - 28, h: o.h - 48, left: 52, right: 12, top: 6, bottom: 22 }, o.chart))], {
+    name: o.name || '图卡', w: o.w, h: o.h, padding: [10, 14, 0, 14], gap: 2, fill: C.surface, stroke: C.border, radius: 'radius/md',
+  });
 }
 
 /* ---------------- 外壳 ---------------- */
@@ -511,5 +600,5 @@ function toPoints(values, box, lo, hi) {
 
 module.exports = {
   C, TONE, CHART, T, Icon, Row, Col, Tag, Pill, Button, IconButton, Select, Input, Switch, Checkbox, Segmented, Field, InfoRow, Log, Empty,
-  Card, Table, Kpi, Metric, MetricGrid, Chart, LegendItem, MENU, TAGS, PRODUCT_NAME, Sidebar, TopBar, Page, Dialog, walk, toPoints,
+  Card, Table, Kpi, Metric, MetricGrid, Chart, LegendItem, Menu, Tooltip, TrendCard, MENU, TAGS, PRODUCT_NAME, Sidebar, TopBar, Page, Dialog, walk, toPoints,
 };

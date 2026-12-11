@@ -2,7 +2,7 @@
 // 页面规格 09–12:历史数据、系统设置、AI 助手、模型配置。
 const L = require('./lib');
 const { C, T, Row, Col, Tag, Button, Select, Input, Checkbox, Segmented, Field, InfoRow, Card, Table, Kpi, Chart, LegendItem, Page, Dialog } = L;
-const { TREND } = require('./data');
+const { TREND, GASES, AXES } = require('./data');
 
 const spec = (key, section, frames) => ({ page: '页面', section, key, cols: 1, frames });
 // 一行里放几个字段,每个字段占满自己那一格
@@ -12,19 +12,18 @@ const choice = (label, value, o = {}) => Field(label, Select(value, Object.assig
 
 /* ======== 09 历史数据 ======== */
 
-// 图例和曲线：变送器 1 的 8 个采样点位全选时是 8 条（选了几个画几条，2026-12-03 用户定的；后三个不画曲线的参数是 0，贴着底）。
-// 颜色 6 个一轮，和界面一样
-const LEGEND = TREND.concat([
-  { name: '硫化氢(ppm)', base: 0.03, amp: 0 }, { name: '二氧化硫(ppm)', base: 0.0, amp: 0 }, { name: '一氧化碳(ppm)', base: 0.06, amp: 0 },
-]);
+// 图例和曲线：变送器 1 的 8 个采样点位全选时是 8 条（选了几个画几条，2026-12-03 用户定的）。数值和两根纵轴见 data.js：
+// 微水在右纵轴上、其余在左纵轴上，三种气体贴着底边（2026-12-04 用户定的）。颜色 8 个各不相同，和界面一样
+const LEGEND = TREND.concat(GASES);
 const colorOf = (index) => L.CHART[index % L.CHART.length];
 
 function historyChart(w, h) {
-  const box = { L: 56, R: w - 16, Tp: 16, B: h - 30 };
-  const series = LEGEND.map((s, i) => ({ color: colorOf(i), points: L.toPoints(L.walk(i + 11, 90, s.base, s.amp), box, 0, 1) }));
+  // 两边各留 56 给刻度(微水在右纵轴上)
+  const box = { L: 56, R: w - 56, Tp: 16, B: h - 30 };
+  const series = LEGEND.map((s, i) => ({ color: colorOf(i), points: L.toPoints(L.walk(i + 11, 90, s.base, s.amp), box, ...AXES[s.axis].range) }));
   const third = (box.R - box.L) / 3;
   const xLabels = [0, 1, 2, 3].map((i) => ({ at: box.L + i * third + (i === 0 ? 40 : i === 3 ? -40 : 0), label: ['13:30', '13:50', '14:10', '14:30'][i] }));
-  return Chart({ w, h, series, xLabels, yLabels: ['0.60', '0.50', '0.40', '0.30', '0.20'] });
+  return Chart({ w, h, right: 56, series, xLabels, yLabels: AXES.left.labels, yLabelsRight: AXES.right.labels });
 }
 const conditionRow = Row([T('时间范围', { color: C.sub }), Segmented(['近1小时', '近6小时', '近24小时', '近7天', '自定义'], '近1小时'), T('设备', { color: C.sub }), Select('变送器1', { w: 150, name: '设备' }), T('采样点位', { color: C.sub }), Select('压力  温度  密度  +5', { w: 210, name: '采样点位' })], { name: '条件行', w: 'fill', gap: 8, crossAlign: 'center' });
 const buttonRow = (queried) => Row([Button('查询', { kind: 'primary', icon: 'search' }), Button('导出', { kind: 'secondary', icon: 'download', disabled: !queried }), Button('删除数据', { kind: 'dangerGhost', icon: 'trash' }), Row([], { name: '撑开', grow: 1, h: 1 }), queried ? T('最近更新：14:32:05', { style: 'caption', color: C.sub }) : null], { name: '按钮行', gap: 8, crossAlign: 'center' });
@@ -65,7 +64,7 @@ function history() {
 
 function settings() {
   const info = (label, value, o) => InfoRow(label, value, Object.assign({ labelW: 88 }, o));
-  // 上面两张信息卡等高（2026-12-03 用户定的）：矮的"维护操作"在内容下面补一块留白，和"软件信息"一样高（两张都是各包住自己的内容，只是这张多垫了 83）
+  // 上面两张信息卡等高（2026-12-03 用户定的）：矮的"维护操作"在内容下面补一块留白，和"软件信息"一样高（两张都是各包住自己的内容，只是这张多垫了 80）
   const software = Card({
     title: '软件信息', tag: Tag('正常', 'success'), w: 'fill',
     children: [
@@ -80,8 +79,9 @@ function settings() {
     children: [
       info('日志目录', '2.1 MB（14 个文件，在 history/ 下）'), info('配置目录', '12 KB（5 个文件，在 config/ 下）'),
       info('通信统计', '收 8,642 帧 · 发 1,326 帧 · 校验错 0 · 请求失败 0'),
-      // 补到和左边的卡等高：左边多 3 行（3×22 + 3×12），这张的卡头高 10，差 95；多垫的一块自己还占一个 12 的间隔，所以是 83
-      Row([], { name: '留白', w: 'fill', h: 83 }),
+      // 补到和左边的卡等高：按导出图量的，两张卡的下边框差 92（第一次按行高估成 95，右卡多出 3 像素，
+      // 把下面整张卡顶下去 3）；多垫的一块自己还占一个 12 的间隔，所以是 80
+      Row([], { name: '留白', w: 'fill', h: 80 }),
     ],
   });
   const data = Card({

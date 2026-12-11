@@ -522,7 +522,7 @@ def build_methods(server: rpc.RpcServer, purge_on_start: float | None = None) ->
         return {"params": items}
 
     def history_query(params: dict) -> dict:
-        """查询一段时间的采样数据，按时间排好序。value 为 None 表示采到了但读失败"""
+        """查询一段时间的采样数据，按时间排好序。value 为 None 表示设备回的不是有限数（NaN；库里存的是 NULL）——读失败的采样不进历史库"""
         device_id = _text(params, "device_id")
         names = params.get("param_names")
         if not device_id:

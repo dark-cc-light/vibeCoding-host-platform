@@ -624,25 +624,34 @@ export function GwConfigPage() {
   const faultNames = sensor
     ? SENSOR_KEYS.filter((key) => sensor[key]).map((key) => SENSOR_NAMES[SENSOR_KEYS.indexOf(key)])
     : []
-  const fault = sensor?.sensor_status ?? false
-  // 汇总那一行：有异常是红的（浅红底、警示图标），全部正常是绿的勾，还没读是灰的虚线圈
-  const summary = sensor
-    ? fault
+  // 设备自己的总体状态位（Bit0）。它和九个节点各看各的，不是"九个里有没有异常"的意思
+  const deviceFault = sensor?.sensor_status ?? false
+  // 汇总那一行按九个节点算（2026-12-04 用户验收：超压报警是异常，这一行却写"全部正常"——原来只看了总体位）：
+  // 有节点异常是红的（浅红底、警示图标，右边列出是哪几个）；总体位异常、九个节点却都正常也是红的（设备报了异常、没指明是哪一个）；
+  // 都正常是绿的勾；还没读是灰的虚线圈
+  const summary = !sensor
+    ? {
+        icon: <CircleDashed size={16} className="text-fg-muted" />,
+        text: `${SENSOR_KEYS.length} 个节点还没有读取`,
+        danger: false,
+      }
+    : faultNames.length
       ? {
           icon: <TriangleAlert size={16} style={{ color: 'var(--color-danger)' }} />,
           text: `${SENSOR_KEYS.length} 个节点里 ${faultNames.length} 个异常`,
           danger: true,
         }
-      : {
-          icon: <CircleCheck size={16} style={{ color: 'var(--color-success)' }} />,
-          text: `${SENSOR_KEYS.length} 个节点全部正常`,
-          danger: false,
-        }
-    : {
-        icon: <CircleDashed size={16} className="text-fg-muted" />,
-        text: `${SENSOR_KEYS.length} 个节点还没有读取`,
-        danger: false,
-      }
+      : deviceFault
+        ? {
+            icon: <TriangleAlert size={16} style={{ color: 'var(--color-danger)' }} />,
+            text: `传感器状态异常，${SENSOR_KEYS.length} 个节点都正常`,
+            danger: true,
+          }
+        : {
+            icon: <CircleCheck size={16} style={{ color: 'var(--color-success)' }} />,
+            text: `${SENSOR_KEYS.length} 个节点全部正常`,
+            danger: false,
+          }
 
   /** 三张表的卡头右边："更新"时间（读过或写过才有）、读取、写入 */
   const formExtra = (at: string, readKey: string, writeKey: string, read: () => void, write: () => void) => (
@@ -946,7 +955,7 @@ export function GwConfigPage() {
                 >
                   {summary.text}
                 </span>
-                {summary.danger && <StatusTag tone="danger">{faultNames.join('、')}</StatusTag>}
+                {faultNames.length > 0 && <StatusTag tone="danger">{faultNames.join('、')}</StatusTag>}
               </div>
             </div>
           </GwCard>

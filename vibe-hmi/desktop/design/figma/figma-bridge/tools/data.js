@@ -45,13 +45,27 @@ const ALARMS = [
   ['2026-11-26 13:02:31', '压力 超过上限', '变送器1', '警告', true, 'admin 2026-11-26 13:10:00'],
 ];
 
-// 趋势图的五条曲线:名字和它在图里上下浮动的位置(0 是底、1 是顶)。名字 = 显示名(单位),照界面从用户配置里拼出来的写法
+// 趋势图的五条曲线:名字 = 显示名(单位),照界面从用户配置里拼出来的写法
+// 数值按真实量级写(2026-12-04 起;以前是 0～1 的示意值):压力 0.4 MPa、温度 20 ℃ 上下、密度 0.4 MPa / 32 kg/m3、微水 480 PPM 上下。
+// 几个点位的量程差得远,一根纵轴画不下(2026-12-04 用户选的"加一根右纵轴"):微水比其余的大 10 倍以上,画在右纵轴上,其余画在左纵轴上
+// (界面里 TrendChart 按同一个规矩自动分:最大的那一条比其余的大 10 倍以上就挪到右轴)。
+// axis 是画在哪根纵轴上;base / amp 是随机走的起点和步长(真实单位);AXES 是两根纵轴的范围和刻度
+const AXES = {
+  left: { range: [0, 40], labels: ['40', '30', '20', '10', '0'] },
+  right: { range: [420, 540], labels: ['540', '510', '480', '450', '420'] },
+};
 const TREND = [
-  { name: '压力(MPa)', base: 0.78, amp: 0.05 },
-  { name: '温度(℃)', base: 0.60, amp: 0.07 },
-  { name: '密度(Mpa)', base: 0.47, amp: 0.04 },
-  { name: '密度（kg）(kg/m3)', base: 0.34, amp: 0.06 },
-  { name: '微水PPM20(PPM)', base: 0.16, amp: 0.08 },
+  { name: '压力(MPa)', axis: 'left', base: 0.407, amp: 0.004 },
+  { name: '温度(℃)', axis: 'left', base: 20, amp: 5 },
+  { name: '密度(Mpa)', axis: 'left', base: 0.4, amp: 0.004 },
+  { name: '密度（kg）(kg/m3)', axis: 'left', base: 31.9, amp: 0.5 },
+  { name: '微水PPM20(PPM)', axis: 'right', base: 480, amp: 20 },
+];
+// 三种气体读数是 0,贴着底边(这里错开一点点,三条线才看得见)。实时监控页不画它们("曲线展示"是"否"),历史数据页全选时有
+const GASES = [
+  { name: '硫化氢(ppm)', axis: 'left', base: 0, amp: 0 },
+  { name: '二氧化硫(ppm)', axis: 'left', base: 0.35, amp: 0 },
+  { name: '一氧化碳(ppm)', axis: 'left', base: 0.7, amp: 0 },
 ];
 
-module.exports = { DEVICES, PARAMS, READINGS, ALARMS, TREND };
+module.exports = { DEVICES, PARAMS, READINGS, ALARMS, TREND, GASES, AXES };

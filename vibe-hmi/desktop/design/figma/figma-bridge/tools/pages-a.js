@@ -2,7 +2,7 @@
 // 页面规格 01–04:设备总览、设备管理、串口连接、实时监控。每个函数返回 { page, section, cols, frames }。
 const L = require('./lib');
 const { C, T, Row, Col, Tag, Button, IconButton, Select, Input, Checkbox, Segmented, Field, InfoRow, Card, Table, Kpi, Metric, MetricGrid, Chart, LegendItem, Page, Dialog } = L;
-const { DEVICES, READINGS, ALARMS, TREND } = require('./data');
+const { DEVICES, READINGS, ALARMS } = require('./data');
 
 const spec = (key, section, frames) => ({ page: '页面', section, key, cols: 1, frames });
 const OFFLINE = { text: '未连接', tone: 'warning' };
@@ -208,31 +208,241 @@ function serial() {
 
 /* ======== 04 实时监控 ======== */
 
-function trendChart(w, h, withData) {
-  const box = { L: 56, R: w - 16, Tp: 16, B: h - 30 };
-  const series = withData ? TREND.map((s, i) => ({ color: L.CHART[i], points: L.toPoints(L.walk(i + 3, 60, s.base, s.amp), box, 0, 1) })) : [];
-  const mid = (box.L + box.R) / 2;
-  return Chart({ w, h, series, yLabels: ['0.60', '0.50', '0.40', '0.30', '0.20'], xLabels: [{ at: box.L + 40, label: '14:31:05' }, { at: mid, label: '14:31:35' }, { at: box.R - 40, label: '14:32:05' }] });
-}
-const legend = TREND.map((s, i) => LegendItem(s.name, L.CHART[i]));
+// 趋势区 2026-12-04 按用户给的需求重做(方案他审过):不同量纲的曲线不再挤在一根纵轴上。
+// 默认"分组独立分图":同单位、量程接近的合在一张,两张一行、卡片 200 高,放不下时图区纵向滚动;
+// 另有"叠加"(一张宽图,每个分组一根纵轴,左二右二)和"归一化"(每条曲线按自己的最小～最大折成 0～100%)两种模式。
+// 所有图共用同一个时间窗口:悬浮时是同一条准线、一个提示框;滚轮缩放、拖动平移同步到每一张。
+// 示例曲线按真实量级编,最后一点就是读数卡上的当前值;颜色 = 参数在采样参数里的序号(和界面一致)
+const CURVES = {
+  pressure: { name: '压力', color: L.CHART[0], amp: 0.004, now: 0.407, text: '0.4070', seed: 11 },
+  temperature: { name: '温度', color: L.CHART[1], amp: 1, now: 23.6, text: '23.60', seed: 13 },
+  P20: { name: '密度', color: L.CHART[2], amp: 0.004, now: 0.4, text: '0.4000', seed: 15 },
+  midu: { name: '密度（kg）', color: L.CHART[3], amp: 0.05, now: 31.918, text: '31.9180', seed: 17 },
+  PPM20: { name: '微水PPM20', color: L.CHART[4], amp: 3, now: 486.2, text: '486.2', seed: 19 },
+};
+// 一条示例曲线:n 个点,最后一点正好是当前值(整条线上下平移过去)
+const curve = (key, n) => {
+  const c = CURVES[key];
+  const v = L.walk(c.seed, n, c.now, c.amp);
+  const delta = c.now - v[n - 1];
+  return v.map((x) => x + delta);
+};
+// 默认的四张图:keys 是这张图里的曲线(按采样参数的顺序),range 是纵轴范围,labels 是刻度(上到下)
+const GROUPS = [
+  { keys: ['pressure', 'P20'], unit: 'MPa', range: [0.395, 0.415], labels: ['0.415', '0.410', '0.405', '0.400', '0.395'] },
+  { keys: ['temperature'], unit: '℃', range: [22, 26], labels: ['26', '25', '24', '23', '22'] },
+  { keys: ['midu'], unit: 'kg/m3', range: [31.9, 32.1], labels: ['32.10', '32.05', '32.00', '31.95', '31.90'] },
+  { keys: ['PPM20'], unit: 'PPM', range: [480, 500], labels: ['500', '495', '490', '485', '480'] },
+];
+// "缩放"那一帧看的是 20 秒:各图按这 20 秒里的数据重新定的量程
+const ZOOM_GROUPS = [
+  { keys: ['pressure', 'P20'], unit: 'MPa', range: [0.39, 0.41], labels: ['0.410', '0.405', '0.400', '0.395', '0.390'] },
+  { keys: ['temperature'], unit: '℃', range: [21, 24], labels: ['24', '23', '22', '21'] },
+  { keys: ['midu'], unit: 'kg/m3', range: [31.85, 32], labels: ['32.00', '31.95', '31.90', '31.85'] },
+  { keys: ['PPM20'], unit: 'PPM', range: [480, 495], labels: ['495', '490', '485', '480'] },
+];
+const X_LABELS = ['14:31:05', '14:31:35', '14:32:05'];
+const ZOOM_X = ['14:31:20', '14:31:30', '14:31:40'];
+const CARD_W = 469; // (950 - 12) / 2:两列,中间隔 12
+const CHART_W = CARD_W - 28; // 图比卡窄两边各 14 的内边距
+// 图区的高度:点位卡展开时趋势卡 368 高,去掉卡头、工具行是 256(第一行 200,第二行露出 44);收起后趋势卡 590 高,是 478(两行图卡各 233)
+const GRID_H = 256;
+const GRID_H_TILES_UP = 478;
+const CARD_H = 200;
+const CARD_H_TILES_UP = 233;
+
+// 一张图卡:g 决定曲线和纵轴;n 是点数(60 = 最近 1 分钟,20 = 放大后的 20 秒);o.times 是横轴的三个时刻,o.cursorX 是准线(图里的横坐标)
+const trendCard = (g, h, o = {}) => {
+  const chartH = h - 48;
+  const box = { L: 52, R: CHART_W - 12, Tp: 6, B: chartH - 22 };
+  const times = o.times || X_LABELS;
+  return L.TrendCard({
+    title: g.keys.map((k) => ({ name: CURVES[k].name, color: CURVES[k].color })),
+    unit: g.unit,
+    values: g.keys.map((k) => CURVES[k].text),
+    range: g.range[0] + ' ~ ' + g.range[1],
+    w: CARD_W, h,
+    chart: {
+      series: g.keys.map((k) => ({ color: CURVES[k].color, points: L.toPoints(curve(k, o.n || 60), box, g.range[0], g.range[1]) })),
+      yLabels: g.labels,
+      xLabels: [{ at: box.L + 40, label: times[0] }, { at: (box.L + box.R) / 2, label: times[1] }, { at: box.R - 40, label: times[2] }],
+      ...(o.cursorX == null ? {} : { cursorX: o.cursorX }),
+    },
+  });
+};
+// 图卡网格:两张一行;h 是这一块的高度(点位卡展开 / 收起时不一样),放不下的部分在 Figma 里被裁掉,对应界面上的纵向滚动
+const cardGrid = (cards, h) => {
+  const rows = [];
+  for (let i = 0; i < cards.length; i += 2) rows.push(Row(cards.slice(i, i + 2), { name: '图卡行', w: 'fill', gap: 12 }));
+  return Col(rows, { name: '图卡网格', w: 'fill', h, gap: 12, scroll: true });
+};
+// 带下拉箭头的次要按钮(字在左、箭头在右);open 是打开时的样子(主色浅底)
+const dropButton = (text, open) => Row([T(text, { style: 'caption', bold: true, color: open ? C.primary : C.text }), L.Icon('chevronDown', 14, open ? C.primary : C.sub)], {
+  name: '按钮/' + text, h: 32, padding: [0, 12], gap: 6, crossAlign: 'center', radius: 'radius/sm', fill: open ? C.soft : C.alt,
+});
+// 工具行一行放完(曲线到 10 条也不挤):模式、曲线(下拉里勾选显隐和分组)、自动量程、时间范围,[缩放过:回到最新] …… 暂停 / 开始采样、清除
+// "曲线 N"的 N 是显示中的条数(和界面一样);没写 curveCount 就按这一帧画的分组数
+const trendToolbar = (sampling, o = {}) => Row([
+  Segmented(['分组', '叠加', '归一化'], o.mode || '分组', { h: 28 }),
+  dropButton('曲线 ' + (o.curveCount || (o.groups || GROUPS).reduce((n, g) => n + g.keys.length, 0)), !!o.curvesOpen),
+  Row([L.Switch(o.autoRange !== false), T('自动量程', { style: 'caption', color: C.sub })], { name: '自动量程', gap: 6, crossAlign: 'center' }),
+  Select('1 分钟', { w: 110, h: 32, name: '时间范围' }),
+  o.zoomed ? Button('回到最新', { kind: 'secondary', size: 'sm', icon: 'skipForward' }) : null,
+  Row([], { name: '撑开', grow: 1, h: 1 }),
+  sampling ? Button('暂停', { kind: 'danger', size: 'sm', icon: 'pause' }) : Button('开始采样', { kind: 'primary', size: 'sm', icon: 'play' }),
+  Button('清除', { kind: 'secondary', size: 'sm', icon: 'eraser' }),
+], { name: '工具行', w: 'fill', h: 32, gap: 8, crossAlign: 'center' });
+// 趋势卡:卡头右边跟着最新时写操作提示,缩放、拖动过之后写现在看的窗口
+const trendArea = (sampling, o) => Card({
+  title: '短周期趋势',
+  extra: [o.zoomed
+    ? T('已缩放：14:31:20 ～ 14:31:40（20 秒）', { style: 'caption', color: C.primary, name: '窗口' })
+    : T('滚轮缩放 · 拖动平移 · 双击回到最新', { style: 'caption', color: C.sub, name: '操作提示' })],
+  h: 'fill', gap: 12,
+  children: [trendToolbar(sampling, o), o.body],
+});
+// 实时点位卡:卡头右边有"收起"(折成只剩卡头,趋势区跟着变高) / "展开"
+const tiles = (sampling, collapsed, o = {}) => Card({
+  title: '实时点位', tag: sampling ? Tag('采集中', 'success') : Tag('未采样'),
+  extra: [IconButton(collapsed ? 'chevronDown' : 'chevronUp', { size: 16, w: 28, h: 28, fill: null, stroke: null, name: collapsed ? '展开点位' : '收起点位' })],
+  padding: collapsed ? [14, 20, 14, 20] : undefined,
+  children: collapsed ? [] : [MetricGrid((o.readings || READINGS).map((r) => (sampling ? Metric(Object.assign({ state: 'ok', at: '14:32:05' }, r)) : Metric(Object.assign({}, r, { value: '--' })))))],
+});
+
+// 叠加模式的一张宽图:四个分组各一根纵轴——左边压力/密度(MPa)、密度(kg/m3),右边温度(℃)、微水(PPM);卡头就是图例
+const overlayCard = () => {
+  const w = 950;
+  const h = GRID_H;
+  const chartH = h - 48;
+  const box = { L: 96, R: w - 28 - 96, Tp: 6, B: chartH - 22 };
+  return L.TrendCard({
+    title: GROUPS[0].keys.concat(GROUPS[1].keys, GROUPS[2].keys, GROUPS[3].keys).map((k) => ({ name: CURVES[k].name, color: CURVES[k].color })),
+    unit: null, values: [],
+    range: '每个分组一根纵轴',
+    w, h, name: '图卡/叠加',
+    chart: {
+      left: 96, right: 96,
+      series: GROUPS.flatMap((g) => g.keys.map((k) => ({ color: CURVES[k].color, points: L.toPoints(curve(k, 60), box, g.range[0], g.range[1]) }))),
+      yLabels: GROUPS[0].labels, yLabelsOuter: GROUPS[2].labels, yLabelsRight: GROUPS[1].labels, yLabelsRightOuter: GROUPS[3].labels,
+      xLabels: [{ at: box.L + 40, label: X_LABELS[0] }, { at: (box.L + box.R) / 2, label: X_LABELS[1] }, { at: box.R - 40, label: X_LABELS[2] }],
+    },
+  });
+};
+// 归一化模式的一张宽图:每条曲线按自己在窗口里的最小～最大折成 0～100%(各占满整个高度)
+const normalizedCard = () => {
+  const w = 950;
+  const h = GRID_H;
+  const chartH = h - 48;
+  const box = { L: 52, R: w - 28 - 12, Tp: 6, B: chartH - 22 };
+  const keys = GROUPS[0].keys.concat(GROUPS[1].keys, GROUPS[2].keys, GROUPS[3].keys);
+  const series = keys.map((k) => {
+    const v = curve(k, 60);
+    const lo = Math.min(...v);
+    const hi = Math.max(...v);
+    return { color: CURVES[k].color, points: L.toPoints(v.map((x) => ((x - lo) / (hi - lo)) * 100), box, 0, 100) };
+  });
+  return L.TrendCard({
+    title: keys.map((k) => ({ name: CURVES[k].name, color: CURVES[k].color })),
+    unit: null, values: [],
+    range: '各按自己的最小 ～ 最大',
+    w, h, name: '图卡/归一化',
+    chart: {
+      series, yLabels: ['100%', '75%', '50%', '25%', '0%'],
+      xLabels: [{ at: box.L + 40, label: X_LABELS[0] }, { at: (box.L + box.R) / 2, label: X_LABELS[1] }, { at: box.R - 40, label: X_LABELS[2] }],
+    },
+  });
+};
+
+// "多压力传感器设备"的 8 条曲线(四路压力、四路温度,都画曲线):证明曲线多时工具行还是一行、图卡按单位合并
+const MULTI_READINGS = [
+  { label: 'MPM3808压力', value: '0.5120', unit: 'Mpa' }, { label: 'MPM3808温度', value: '23.60', unit: '℃' },
+  { label: 'snpm602b压力', value: '0.4987', unit: 'Mpa' }, { label: 'snpm602b温度', value: '23.85', unit: '℃' },
+  { label: 'cps121压力', value: '0.5031', unit: 'Mpa' }, { label: 'cps121温度', value: '23.41', unit: '℃' },
+  { label: 'scce压力', value: '0.4876', unit: 'Mpa' }, { label: 'scce温度', value: '23.72', unit: '℃' },
+];
+const MULTI_GROUPS = [
+  { keys: ['MPM3808压力', 'snpm602b压力', 'cps121压力', 'scce压力'].map((n, i) => ({ name: n, color: L.CHART[i * 2], hide: true })), unit: 'Mpa', range: [0.48, 0.52], labels: ['0.52', '0.51', '0.50', '0.49', '0.48'] },
+  { keys: ['MPM3808温度', 'snpm602b温度', 'cps121温度', 'scce温度'].map((n, i) => ({ name: n, color: L.CHART[i * 2 + 1], hide: true })), unit: '℃', range: [23, 24.5], labels: ['24.5', '24.0', '23.5', '23.0'] },
+];
+// 多路设备的两张图卡:每张 4 条曲线(卡头只写"4 条曲线")
+const multiCard = (g, h) => L.TrendCard({
+  title: g.keys, unit: g.unit, values: [],
+  range: g.range[0] + ' ~ ' + g.range[1],
+  w: CARD_W, h,
+  chart: {
+    series: g.keys.map((c, i) => ({ color: c.color, points: L.toPoints(L.walk(31 + i * 7, 60, g.range[0] + (g.range[1] - g.range[0]) * (0.3 + i * 0.12), (g.range[1] - g.range[0]) * 0.05), { L: 52, R: CHART_W - 12, Tp: 6, B: h - 48 - 22 }, g.range[0], g.range[1]) })),
+    yLabels: g.labels,
+    xLabels: [{ at: 92, label: X_LABELS[0] }, { at: (52 + CHART_W - 12) / 2, label: X_LABELS[1] }, { at: CHART_W - 52, label: X_LABELS[2] }],
+  },
+});
+// "曲线"下拉(从按钮下面展开):第一行说明最多 10 条;中间每条曲线一行(勾选 = 显示),列表最多露出 5 行、多了滚动;最下面一行是全选 / 全不选 / 重新自动分组
+const curveMenu = (x, y) => Col([
+  L.Menu([{ kind: 'caption', label: '最多同时显示 10 条曲线' }], { name: '说明', plain: true }),
+  L.Menu(MULTI_READINGS.map((r) => ({ kind: 'check', label: r.label + '(' + r.unit + ')', checked: r.label !== 'scce温度', active: r.label === 'cps121温度' })), { name: '曲线列表', plain: true, h: 160, scroll: true }),
+  L.Menu([{ kind: 'sep' }, { kind: 'footer', labels: ['全选', '全不选', '重新自动分组'] }], { name: '底部', plain: true }),
+], { name: '曲线下拉', x, y, w: 260, h: 'hug', padding: 4, fill: C.surface, stroke: C.border, radius: 'radius/md' });
+// 一张图卡的"更多"菜单(从按钮下面展开):量程四选一(固定量程优先于工具行的"自动量程")、移到分组、不显示。
+// 故意只有 209 高:800 高的窗口里第一行图卡的按钮下面只剩 240 左右,再长弹层就得翻到上面去;设备量程写在"固定量程"的表单里
+const cardMenu = (x, y) => L.Menu([
+  { kind: 'radio', label: '自动（随数据）', checked: true },
+  { kind: 'radio', label: '从零开始' },
+  { kind: 'radio', label: '固定量程…' },
+  { kind: 'radio', label: '恢复默认' },
+  { kind: 'sep' },
+  { kind: 'item', label: '移到分组', sub: true },
+  { kind: 'item', label: '不显示这张图的曲线', danger: true },
+], { name: '图卡菜单', x, y, w: 232 });
+// "固定量程"的小表单(挂在"更多"按钮下面,右缘和按钮对齐):最小值、最大值(带单位),留空的那一头还是自动;小字那行是设备量程,只做参考、不改配置
+const fixedRangeForm = (x, y) => Col([
+  T('固定量程', { bold: true, name: '标题' }),
+  Row([T('最小值', { w: 48, color: C.sub }), Input('0.39', { w: 88, mono: true, focus: true, name: '最小值' }), T('最大值', { w: 48, color: C.sub }), Input('0.43', { w: 88, mono: true, name: '最大值' }), T('MPa', { style: 'caption', color: C.sub })], { name: '输入行', w: 'fill', gap: 8, crossAlign: 'center' }),
+  T('留空 = 自动 · 设备量程 -1.0 ～ 1.0 MPa', { style: 'caption', color: C.sub, name: '说明' }),
+  Row([Row([], { name: '撑开', grow: 1, h: 1 }), Button('取消', { size: 'sm' }), Button('应用', { size: 'sm', kind: 'primary' })], { name: '按钮行', w: 'fill', gap: 8, crossAlign: 'center' }),
+], { name: '固定量程表单', x, y, w: 360, h: 'hug', padding: 14, gap: 10, fill: C.surface, stroke: C.border, radius: 'radius/md' });
+// 联动的悬浮提示:时刻 + 每条可见曲线的值(和读数卡同一个时刻)
+const trendTooltip = (x, y) => L.Tooltip({
+  name: '悬浮提示', x, y, w: 250, title: '14:31:36',
+  rows: [
+    { color: CURVES.pressure.color, name: '压力', value: '0.4078', unit: 'MPa' },
+    { color: CURVES.P20.color, name: '密度', value: '0.4021', unit: 'MPa' },
+    { color: CURVES.temperature.color, name: '温度', value: '24.31', unit: '℃' },
+    { color: CURVES.midu.color, name: '密度（kg）', value: '31.9740', unit: 'kg/m3' },
+    { color: CURVES.PPM20.color, name: '微水PPM20', value: '489.6', unit: 'PPM' },
+  ],
+});
 
 function monitor() {
   const base = { active: 'monitor', title: '实时监控', subtitle: '变送器1 · 8 个采样点位', actions: [T('设备', { color: C.sub }), Select('变送器1 (slave 1)', { w: 200, name: '监控的设备' })] };
-  const tiles = (sampling) => Card({
-    title: '实时点位', tag: sampling ? Tag('采集中', 'success') : Tag('未采样'),
-    children: [MetricGrid(READINGS.map((r) => sampling ? Metric(Object.assign({ state: 'ok', at: '14:32:05' }, r)) : Metric(Object.assign({}, r, { value: '--' }))))],
-  });
-  // 图例在左、控件在右,中间用一个撑满的空格子把它们推到两头
-  const toolbar = (sampling) => Row([].concat(legend, [Row([], { name: '撑开', grow: 1, h: 1 }), Row([Select('1 分钟', { w: 110, name: '时间范围' }), sampling ? Button('暂停', { kind: 'danger', size: 'sm', icon: 'pause' }) : Button('开始采样', { kind: 'primary', size: 'sm', icon: 'play' }), Button('清除', { kind: 'secondary', size: 'sm', icon: 'eraser' })], { name: '右侧', gap: 8 })]),
-    { name: '工具行', w: 'fill', gap: 6, crossAlign: 'center' });
-  const trend = (sampling) => Card({
-    title: '短周期趋势', h: 'fill', gap: 12,
-    children: [toolbar(sampling), sampling ? trendChart(950, 224, true) : Col([T('点「开始采样」后，这里画出最近一段时间的曲线', { style: 'body', color: C.sub, align: 'center' })], { name: '空图', w: 'fill', h: 224, padding: 16, align: 'center', crossAlign: 'center' })],
-  });
+  // overlay 是浮在这一帧上面的东西(下拉、菜单、提示框),节点里带着绝对坐标
+  const page = (name, note, o, overlay) => Page(Object.assign({}, base, { name, note, connected: true, tags: L.TAGS }, o, overlay ? { overlay } : {}));
+  const grouped = (o) => cardGrid((o.groups || GROUPS).map((g) => trendCard(g, o.cardH || CARD_H, o)), o.gridH || GRID_H);
+  const emptyTrend = Col([T('点了「开始采样」后，这里画出最近一段时间的曲线', { style: 'body', color: C.sub, align: 'center' })], { name: '空图区', w: 'fill', h: GRID_H, align: 'center', crossAlign: 'center' });
   return spec('P04_monitor', '04 实时监控', [
-    Page(Object.assign({}, base, { name: '04_实时监控', note: '采集中：八个点位的读数每秒刷新，下面是最近 1 分钟的曲线。设备每秒推一帧、每轮读一次。', connected: true, tags: L.TAGS, body: [tiles(true), trend(true)] })),
-    Page(Object.assign({}, base, { name: '04_实时监控.未采样', note: '连上了但没开始采样：读数是 --，曲线是空的，主操作是"开始采样"。离开这一页采样自动停。', connected: true, tags: L.TAGS, body: [tiles(false), trend(false)] })),
-    Page(Object.assign({}, base, { name: '04_实时监控.未连接', note: '串口没连：只剩一句提示。', connected: false, tags: Object.assign({}, L.TAGS, { serial: OFFLINE }), body: [Card({ title: '实时点位', tag: Tag('未采样'), h: 'fill', children: [L.Empty('串口未连接：在右上角连接串口后，就能开始采样', { h: 'fill', icon: 'plug' })] })] })),
+    page('04_实时监控', '采集中,默认的分组分图:同单位、量程接近的合在一张(压力·密度 / 温度 / 密度kg / 微水),两张一行、各 200 高、各有一根纵轴;放不下的在图区里滚动(第二行被卡片底边裁掉一截)。工具行一行放完。点位卡头的箭头能把它收起。',
+      { body: [tiles(true), trendArea(true, { body: grouped({}) })] }),
+    page('04_实时监控.点位卡收起', '点位卡收成只剩卡头(用户 2026-12-04 定的):趋势区多出 222,两行图卡各 233 高都看得见。',
+      { body: [tiles(true, true), trendArea(true, { body: grouped({ cardH: CARD_H_TILES_UP, gridH: GRID_H_TILES_UP }) })] }),
+    page('04_实时监控.联动', '鼠标停在任意一张图上:所有图同一条竖虚线(同一个时刻),旁边只有一个提示框,列出这一刻每条曲线的值和单位。',
+      { body: [tiles(true), trendArea(true, { body: grouped({ cursorX: 210 }) })] }, [trendTooltip(520, 570)]),
+    page('04_实时监控.曲线选择', '"曲线"下拉(换成 8 条曲线的设备):每条一行,勾上 = 显示;列表最多露出 5 行、多了滚动;最下面一行是全选 / 全不选 / 重新自动分组。同单位的 4 路压力合在一张图里。曲线再多工具行也还是一行。按钮上的数字是显示中的条数(勾掉一条就是 7)。',
+      { subtitle: '多压力传感器设备 · 8 个采样点位', actions: [T('设备', { color: C.sub }), Select('多压力传感器设备 (slave 1)', { w: 240, name: '监控的设备' })],
+        body: [tiles(true, false, { readings: MULTI_READINGS }), trendArea(true, { curveCount: 7, curvesOpen: true, body: cardGrid(MULTI_GROUPS.map((g) => multiCard(g, CARD_H)), GRID_H) })] },
+      [curveMenu(457, 500)]),
+    page('04_实时监控.图表设置', '一张图卡的"更多"菜单:量程四选一(自动 / 从零开始 / 固定量程 / 恢复默认,固定量程优先于工具行的"自动量程")、移到分组、不显示这张图的曲线(一张图里可能有几条曲线,这一项一次隐藏整张图的)。菜单故意不长:第一行图卡的按钮下面只剩 240 左右。',
+      { body: [tiles(true), trendArea(true, { body: grouped({}) })] }, [cardMenu(507, 554)]),
+    page('04_实时监控.固定量程', '点了"固定量程…":挂在"更多"按钮下面的小表单——最小值、最大值(带单位),留空的那一头还是自动;小字是设备量程,只做参考、不改参数配置。应用后这张图不再跟着数据伸缩。',
+      { body: [tiles(true), trendArea(true, { body: grouped({}) })] }, [fixedRangeForm(379, 554)]),
+    page('04_实时监控.叠加', '多 Y 轴叠加模式:一张宽图,每个分组一根纵轴(左边压力/密度 MPa、密度 kg/m3,右边温度 ℃、微水 PPM),卡头就是图例。分组超过四个时,多出来的分组照自己的量程画、不显示刻度。',
+      { body: [tiles(true), trendArea(true, { mode: '叠加', body: overlayCard() })] }),
+    page('04_实时监控.归一化', '归一化模式:一张宽图,每条曲线按自己在窗口里的最小～最大折成 0～100%;悬浮提示里显示的是真实值。',
+      { body: [tiles(true), trendArea(true, { mode: '归一化', body: normalizedCard() })] }),
+    page('04_实时监控.缩放', '滚轮放大、拖动之后:不再跟着最新,卡头右边写现在看的窗口,工具行多一个"回到最新"(双击图也回去)。所有图的横轴一起缩放、平移。',
+      { body: [tiles(true), trendArea(true, { zoomed: true, body: grouped({ groups: ZOOM_GROUPS, n: 20, times: ZOOM_X }) })] }),
+    page('04_实时监控.未采样', '连上了但没开始采样:读数是 --,图区只有一句提示,主操作是"开始采样"。离开这一页采样自动停。',
+      { body: [tiles(false), trendArea(false, { body: emptyTrend })] }),
+    page('04_实时监控.未连接', '串口没连:只剩一句提示。',
+      { connected: false, tags: Object.assign({}, L.TAGS, { serial: OFFLINE }),
+        body: [Card({ title: '实时点位', tag: Tag('未采样'), h: 'fill', children: [L.Empty('串口未连接：在右上角连接串口后，就能开始采样', { h: 'fill', icon: 'plug' })] })] }),
   ]);
 }
 

@@ -122,7 +122,10 @@ export interface HistoryParam {
   unit: string
 }
 
-/** 一条采样记录。value 为 null 表示采到了但读失败 */
+/**
+ * 一条采样记录。value 为 null 表示设备回的不是有限数（传感器没启动时回 NaN；库里存成 NULL）——那也是采到的数据，
+ * 历史页的曲线在这一下断开、导出时写 NaN。读失败的采样不进历史库
+ */
 export interface HistoryRow {
   param_name: string
   /** YYYY-MM-DD HH:MM:SS.mmm（本地时间） */

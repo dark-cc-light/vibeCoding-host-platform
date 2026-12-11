@@ -8,6 +8,7 @@
 串口断开时轮询自己停下来并通知调用方——串口没连上时协议层会走纯模拟回包，
 轮询不能在这种情况下继续跑，否则界面上会出现假数据。
 """
+import math
 import sys
 import threading
 import time
@@ -21,13 +22,21 @@ from ..serial.serial_manager import serial_manager
 _WAIT_SLICE = 0.1
 
 
+def nonfinite_text(value: float) -> str:
+    """读到了、但不是有限数的读数写成的文字（和界面 JavaScript 的写法一样）：NaN / Infinity / -Infinity"""
+    if math.isnan(value):
+        return "NaN"
+    return "Infinity" if value > 0 else "-Infinity"
+
+
 class Poller:
     """按固定间隔轮询一组采样参数"""
 
     def __init__(self, on_tick, on_log, on_stopped=None):
         """
         on_tick(result)：每轮结束调用一次，result = {"device_id", "at", "values"}，在轮询线程里执行。
-            at 是这一轮读完的时刻（毫秒时间戳）；values = {参数名: {"ok", "value", "error"}}，读失败的 value 是 None
+            at 是这一轮读完的时刻（毫秒时间戳）；values = {参数名: {"ok", "value", "error"}}，读失败的 value 是 None，
+            读到了但不是有限数（NaN 这类）的 value 是文字（见 _for_ui）
         on_log(direction, label, content)：协议层产生的日志行（TX / RX / 超时等）
         on_stopped(reason)：轮询自己停下时调用（串口断开，或者某一轮读取时出了异常）
         """
@@ -129,10 +138,20 @@ class Poller:
 
     @staticmethod
     def _for_ui(values: dict) -> dict:
-        """推给界面的读数：读失败的值统一成 None。
-        协议层失败时给的是 0.0，界面漏判 ok 就会把一次超时画成 0。"""
-        return {name: {"ok": info["ok"], "value": info["value"] if info["ok"] else None,
-                       "error": info.get("error", "")} for name, info in values.items()}
+        """推给界面的读数：读失败的值统一成 None；读到了、但不是有限数的写成文字（"NaN" 这样的）。
+        协议层失败时给的是 0.0，界面漏判 ok 就会把一次超时画成 0。
+        传感器没启动时设备回的是 NaN：这是设备给的数，算读到了，不算读取失败（旧界面在卡片上照实写 nan）。
+        但 JSON 里放不了 NaN（rpc.jsonable 会把它换成 None，界面就当成没读到），所以在这里换成文字。"""
+        def value_of(info: dict):
+            if not info["ok"]:
+                return None
+            value = info["value"]
+            if isinstance(value, float) and not math.isfinite(value):
+                return nonfinite_text(value)
+            return value
+
+        return {name: {"ok": info["ok"], "value": value_of(info), "error": info.get("error", "")}
+                for name, info in values.items()}
 
     @staticmethod
     def _record(device_id: str, values: dict):

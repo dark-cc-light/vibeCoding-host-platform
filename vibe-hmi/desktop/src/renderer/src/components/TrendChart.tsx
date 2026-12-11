@@ -1,15 +1,18 @@
 /**
  * 趋势图（Apache ECharts）的封装：一条时间轴，若干条曲线。
- * 实时监控和历史数据两页都用它；坐标轴、网格线、提示框的颜色取自组件库的主题令牌，深浅主题自动跟着变。
+ * 历史数据页用它；实时监控 2026-12-04 起改成分组分图（`components/trend/`），只借用这里的横轴时刻（`ChartXLabels`）。
+ * 坐标轴、网格线、提示框的颜色取自组件库的主题令牌，深浅主题自动跟着变。
  *
  * 只打包用到的部分（折线图、坐标轴、提示框、图例、画布渲染），不引整个 echarts。
  */
-import { useEffect, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import * as echarts from 'echarts/core'
 import { LineChart } from 'echarts/charts'
 import { GridComponent, LegendComponent, TooltipComponent } from 'echarts/components'
 import { CanvasRenderer } from 'echarts/renderers'
 import type { ComposeOption } from 'echarts/core'
+// 坐标轴的选项类型只有完整的 echarts 入口才导出（echarts/core、echarts/components 里没有）；只用类型，不会把整个库打进来
+import type { XAxisComponentOption, YAxisComponentOption } from 'echarts'
 import type { LineSeriesOption } from 'echarts/charts'
 import type { GridComponentOption, LegendComponentOption, TooltipComponentOption } from 'echarts/components'
 import { theme } from 'antd'
@@ -18,9 +21,13 @@ import { chartColors } from '../theme'
 
 echarts.use([LineChart, GridComponent, LegendComponent, TooltipComponent, CanvasRenderer])
 
-type Option = ComposeOption<LineSeriesOption | GridComponentOption | LegendComponentOption | TooltipComponentOption>
+type Option = ComposeOption<
+  LineSeriesOption | GridComponentOption | LegendComponentOption | TooltipComponentOption | XAxisComponentOption | YAxisComponentOption
+>
 
-/** 一条曲线。points 是 [时间戳（毫秒）, 读数]，读数为 null 表示这一下没读到（曲线在这里断开） */
+/**
+ * 一条曲线。points 是 [时间戳（毫秒）, 读数]；历史数据里读数为 null 表示设备回的不是有限数（NaN），曲线在这一下断开
+ */
 export interface TrendSeries {
   /** 提示框里显示的名字，一般写成"温度(℃)" */
   name: string
@@ -46,17 +53,77 @@ export interface TrendChartProps {
   xTickCount?: number
   /** 横轴时刻的写法：time 是 14:31:05，hourMinute 是 13:30 */
   xLabelFormat?: 'time' | 'hourMinute'
+  /** 读数最大的一条比其余各条都大 10 倍以上时，它单独画在右纵轴上。默认不开 */
+  splitRightAxis?: boolean
 }
 
-/** 图区离画的这块地方四边的距离（和设计稿一样）：左边留给纵轴的刻度，下边留给横轴的时刻 */
+/** 图区四边的距离（和设计稿一样）：左边留给纵轴的刻度，下边留给横轴的时刻 */
+export type PlotInsets = { left: number; right: number; bottom: number }
+
+/** 图区离画的这块地方四边的距离：左边留给纵轴的刻度，下边留给横轴的时刻 */
 const PLOT = { left: 56, right: 16, top: 16, bottom: 30 }
 
-export function TrendChart({ series, yName, height, showLegend = true, xWindow, xTickCount, xLabelFormat = 'time' }: TrendChartProps) {
+/** 分了右纵轴时，图区右边留给右轴刻度的地方 */
+const RIGHT_AXIS = 56
+
+/**
+ * 横轴上自己排的几块时刻（设计稿的样子，类名 chart-x-label）：每块 80 宽、字居中。
+ * 第一块的头贴着图区左边（字的中点离左边 40），尾一块到图区右边止，中间的在均分点上居中；整块在图区下面 8 的地方。
+ * plot 是图区左、右、下的距离（和 ECharts 的 grid 一致）。
+ */
+export function ChartXLabels({
+  count,
+  window,
+  format = 'time',
+  plot = PLOT
+}: {
+  count: number
+  /** 现在显示的时间段；还没有（交给组件库自己定）时什么都不写 */
+  window: [number, number] | undefined
+  format?: 'time' | 'hourMinute'
+  plot?: PlotInsets
+}) {
+  if (!window) return null
+  return (
+    <>
+      {Array.from({ length: count }, (_, index) => {
+        const first = index === 0
+        const last = index === count - 1
+        const fraction = count === 1 ? 0 : index / (count - 1)
+        const time = window[0] + (window[1] - window[0]) * fraction
+        const place = first
+          ? { left: plot.left }
+          : last
+            ? { right: plot.right }
+            : { left: `calc(${plot.left}px + (100% - ${plot.left + plot.right}px) * ${fraction})`, transform: 'translateX(-50%)' }
+        return (
+          <span key={index} className="chart-x-label" style={{ bottom: plot.bottom - 26, ...place }}>
+            {dayjs(time).format(format === 'time' ? 'HH:mm:ss' : 'HH:mm')}
+          </span>
+        )
+      })}
+    </>
+  )
+}
+
+export function TrendChart({
+  series,
+  yName,
+  height,
+  showLegend = true,
+  xWindow,
+  xTickCount,
+  xLabelFormat = 'time',
+  splitRightAxis = false
+}: TrendChartProps) {
   const { token } = theme.useToken()
   // 令牌里没有"是不是深色"这一项：底色亮就是浅色主题
   const dark = isDark(token.colorBgContainer)
   const element = useRef<HTMLDivElement>(null)
   const chart = useRef<echarts.ECharts | null>(null)
+  // 右纵轴上放第几条曲线（-1 是不分）
+  const rightIndex = useMemo(() => (splitRightAxis ? rightAxisSeries(series) : -1), [series, splitRightAxis])
+  const plot = { left: PLOT.left, right: rightIndex < 0 ? PLOT.right : RIGHT_AXIS, bottom: PLOT.bottom }
 
   // 只建一次图；容器大小变了让它跟着变
   useEffect(() => {
@@ -74,31 +141,16 @@ export function TrendChart({ series, yName, height, showLegend = true, xWindow, 
 
   // 数据或主题变了就整张重画（notMerge：series 条数变少时，多的那条不会留下来）
   useEffect(() => {
-    chart.current?.setOption(buildOption(series, yName, showLegend, xWindow, Boolean(xTickCount), token, dark), { notMerge: true })
-  }, [series, yName, showLegend, xWindow, xTickCount, token, dark])
+    chart.current?.setOption(
+      buildOption(series, yName, showLegend, xWindow, Boolean(xTickCount), token, dark, rightIndex),
+      { notMerge: true }
+    )
+  }, [series, yName, showLegend, xWindow, xTickCount, token, dark, rightIndex])
 
   return (
     <div style={{ position: 'relative', height }}>
       <div ref={element} style={{ height: '100%' }} />
-      {xTickCount &&
-        xWindow &&
-        Array.from({ length: xTickCount }, (_, index) => {
-          const first = index === 0
-          const last = index === xTickCount - 1
-          const fraction = xTickCount === 1 ? 0 : index / (xTickCount - 1)
-          const time = xWindow[0] + (xWindow[1] - xWindow[0]) * fraction
-          // 每块 80 宽、字居中：头一块从图区左边起（字的中点离左边 40），尾一块到图区右边止，中间的在均分点上居中
-          const place = first
-            ? { left: PLOT.left }
-            : last
-              ? { right: PLOT.right }
-              : { left: `calc(${PLOT.left}px + (100% - ${PLOT.left + PLOT.right}px) * ${fraction})`, transform: 'translateX(-50%)' }
-          return (
-            <span key={index} className="chart-x-label" style={place}>
-              {dayjs(time).format(xLabelFormat === 'time' ? 'HH:mm:ss' : 'HH:mm')}
-            </span>
-          )
-        })}
+      {xTickCount && <ChartXLabels count={xTickCount} window={xWindow} format={xLabelFormat} plot={plot} />}
     </div>
   )
 }
@@ -110,11 +162,14 @@ function isDark(color: string): boolean {
   return 0.2126 * red + 0.7152 * green + 0.0722 * blue < 128
 }
 
+/** 一根纵轴的范围和刻度 */
+type AxisRange = { min: number; max: number; interval: number; decimals: number }
+
 /**
  * 纵轴的范围和刻度：按数据的最小值、最大值定，上下各留一点，正好 5 条网格线（设计稿的样子）。
  * 没有数据时不加限制（交给组件库自己定）；所有的值都一样时上下各留 5%
  */
-function yAxisRange(series: TrendSeries[]): { min: number; max: number; interval: number; decimals: number } | null {
+function yAxisRange(series: TrendSeries[]): AxisRange | null {
   let low = Infinity
   let high = -Infinity
   for (const item of series) {
@@ -134,6 +189,24 @@ function yAxisRange(series: TrendSeries[]): { min: number; max: number; interval
   return { min, max, interval, decimals }
 }
 
+/**
+ * 哪一条曲线该单独放到右纵轴上（设计稿 2026-12-04，用户选的）：读数（绝对值）最大的一条比其余各条都大 10 倍以上时是它，否则不分（-1）。
+ * 比较时用"1 + 读数"，全是 0 的那几条不会把比值弄乱。只有一条曲线时不分。
+ */
+export function rightAxisSeries(series: TrendSeries[]): number {
+  if (series.length < 2) return -1
+  const peaks = series.map((item) => {
+    let peak = 0
+    for (const [, value] of item.points) if (value !== null) peak = Math.max(peak, Math.abs(value))
+    return peak
+  })
+  let top = -1
+  peaks.forEach((peak, index) => {
+    if (top < 0 || peak > peaks[top]) top = index
+  })
+  return peaks.every((peak, index) => index === top || 1 + peaks[top] > 10 * (1 + peak)) ? top : -1
+}
+
 function buildOption(
   series: TrendSeries[],
   yName: string | undefined,
@@ -141,19 +214,47 @@ function buildOption(
   xWindow: [number, number] | undefined,
   ownXLabels: boolean,
   token: object,
-  dark: boolean
+  dark: boolean,
+  rightIndex: number
 ): Option {
   const t = token as Record<string, string>
   const label = { color: t.colorTextSecondary, fontSize: 12 }
   const palette = chartColors(dark)
-  const range = yAxisRange(series)
   // 一个点都没有时两条轴都不画（设计稿的"未采样"：图区是空的，只在中间写一句提示）
   const blank = series.every((item) => item.points.length === 0)
+  const range = yAxisRange(rightIndex < 0 ? series : series.filter((_, index) => index !== rightIndex))
+  const rangeRight = rightIndex < 0 ? null : yAxisRange([series[rightIndex]])
+  // 刻度靠右对齐，离图区左边 10；小数位数跟着刻度走
+  const axisLabel = (range: AxisRange | null) => ({ ...label, margin: 10, ...(range ? { formatter: (value: number) => value.toFixed(range.decimals) } : {}) })
+  const bounds = (range: AxisRange | null) => (range ? { min: range.min, max: range.max, interval: range.interval } : {})
+  const leftAxis: YAxisComponentOption = {
+    type: 'value',
+    show: !blank,
+    name: yName,
+    nameTextStyle: { color: t.colorTextSecondary, fontSize: 12, align: 'left' },
+    nameGap: 12,
+    ...bounds(range),
+    axisLine: { show: false },
+    axisTick: { show: false },
+    axisLabel: axisLabel(range),
+    splitLine: { lineStyle: { color: t.colorBorder } }
+  }
+  // 右纵轴只写刻度，网格线由左轴画
+  const rightAxis: YAxisComponentOption = {
+    type: 'value',
+    show: !blank,
+    position: 'right',
+    ...bounds(rangeRight),
+    axisLine: { show: false },
+    axisTick: { show: false },
+    axisLabel: axisLabel(rangeRight),
+    splitLine: { show: false }
+  }
   return {
     animation: false,
     color: palette,
     textStyle: { fontFamily: t.fontFamily },
-    grid: { ...PLOT, top: showLegend ? PLOT.top + 20 : PLOT.top },
+    grid: { ...PLOT, right: rightIndex < 0 ? PLOT.right : RIGHT_AXIS, top: showLegend ? PLOT.top + 20 : PLOT.top },
     legend: {
       show: showLegend,
       top: 0,
@@ -195,24 +296,13 @@ function buildOption(
       axisLabel: { ...label, show: !ownXLabels, hideOverlap: true },
       splitLine: { show: false }
     },
-    yAxis: {
-      type: 'value',
-      show: !blank,
-      name: yName,
-      nameTextStyle: { color: t.colorTextSecondary, fontSize: 12, align: 'left' },
-      nameGap: 12,
-      ...(range ? { min: range.min, max: range.max, interval: range.interval } : {}),
-      axisLine: { show: false },
-      axisTick: { show: false },
-      // 刻度靠右对齐，离图区左边 10；小数位数跟着刻度走
-      axisLabel: { ...label, margin: 10, ...(range ? { formatter: (value: number) => value.toFixed(range.decimals) } : {}) },
-      splitLine: { lineStyle: { color: t.colorBorder } }
-    },
+    yAxis: rightIndex < 0 ? [leftAxis] : [leftAxis, rightAxis],
     series: series.map((item, index) => {
       const color = item.color ?? palette[index % palette.length]
       return {
         name: item.name,
         type: 'line',
+        yAxisIndex: rightIndex < 0 ? 0 : index === rightIndex ? 1 : 0,
         showSymbol: false,
         connectNulls: false,
         sampling: 'lttb',

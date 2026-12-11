@@ -15,6 +15,7 @@
     "build:backend": "..\\.venv\\Scripts\\python.exe -m PyInstaller packaging/backend.spec --noconfirm --distpath build/backend --workpath build/pyinstaller",
     "pack": "node scripts/pack.mjs",
     "start": "electron-vite preview",
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"test/**/*.test.mjs\"",
     "typecheck": "npm run typecheck:node && npm run typecheck:web",
     "typecheck:node": "tsc --noEmit -p tsconfig.node.json --composite false",
     "typecheck:web": "tsc --noEmit -p tsconfig.web.json --composite false"

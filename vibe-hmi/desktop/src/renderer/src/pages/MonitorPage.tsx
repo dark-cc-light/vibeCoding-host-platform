@@ -1,12 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Button, Card, Select, Space } from 'antd'
-import { Eraser, Pause, Play, Plug, Plus } from '../components/icons'
+import { Button, Card, Space } from 'antd'
+import dayjs from 'dayjs'
+import { ChevronDown, ChevronUp, Plug, Plus } from '../components/icons'
 
 import { api } from '../api'
 import type { ParamDef } from '../api'
+import type { ParamValue, SpecialValue } from '../../../shared/protocol'
 import { DeviceSelect } from '../components/DeviceSelect'
-import { TrendChart, type TrendSeries } from '../components/TrendChart'
-import { ControlLabel, EmptyHint, LegendItem, Metric, PageHeader, StatusTag } from '../components/ui'
+import { TrendArea } from '../components/trend/TrendArea'
+import { TrendController, useTrend } from '../components/trend/TrendController'
+import { TIME_RANGES } from '../components/trend/timeRanges'
+import { trimToHorizon, type CurveDef } from '../components/trend/trendMath'
+import { ControlLabel, EmptyHint, IconButton, Metric, PageHeader, StatusTag } from '../components/ui'
 import { useFeedback } from '../lib/feedback'
 import { errorText, on } from '../lib/hmi'
 import { useStore } from '../lib/store'
@@ -18,27 +23,30 @@ import { chartColors } from '../theme'
 import type { PageId } from './registry'
 
 /**
- * 实时监控页：上面是每个采样点位的最新读数，下面是最近一段时间的曲线（撑满剩下的高度）。
+ * 实时监控页：上面是每个采样点位的最新读数（能收起），下面是最近一段时间的趋势区（撑满剩下的高度）。
+ *
+ * 趋势区 2026-12-04 按用户给的需求重做（components/trend/）：不同量纲的曲线各画各的（分组独立分图，默认），
+ * 另有叠加、归一化两种画法；所有图共用一个时间窗口，悬浮时同一条准线、一个提示框，缩放、平移同步；每张图自己的纵轴量程。
+ * 分组、显隐、量程这些设置由 TrendController 存在本机；这里只下命令、收每一轮的读数。
  *
  * 内容的档次：
  *   一级  "开始采样"——没开始时它是这一页唯一的主操作；开始以后变成"暂停"
- *   二级  时间范围、曲线的显隐、"清除"
+ *   二级  画法、曲线、自动量程、时间范围、"清除"
  * 轮询在后台里跑：这里只下命令（开始、暂停、换设备和间隔）和收每一轮的结果。
  * 离开这一页时如果还在采样，停下来（和旧界面一样：不看的时候不占着串口）。
  */
 
-/** 时间范围：看多久、隔多久读一轮。点数大约都是 360 个 */
-const TIME_RANGES = [
-  { label: '1 分钟', seconds: 60, interval: 1 },
-  { label: '10 分钟', seconds: 600, interval: 2 },
-  { label: '1 小时', seconds: 3600, interval: 10 },
-  { label: '1 天', seconds: 86_400, interval: 240 },
-]
+/** 每条曲线最多留多少个点（各档位都到不了，防万一） */
+const TREND_POINTS = 4000
 
-/** 每条曲线最多留多少个点（再早的丢掉，画多少个点都不卡） */
-const TREND_POINTS = 360
+/** 实时点位卡收起没有，存在界面的本地存储里（和设备无关） */
+const TILES_KEY = 'vibe-hmi:monitor:tiles'
 
-type Reading = { ok: boolean; value: number | null; error: string }
+/**
+ * 每个点位一轮的读数。没读到（ok 是 false）value 是 null；
+ * 读到了、但设备回的不是有限数（传感器没启动时微水回 NaN）value 是文字 "NaN"——那也是设备给的数，照实显示，不算读取失败（和旧界面一样）
+ */
+type Reading = ParamValue
 
 export function MonitorPage({ onOpen }: { onOpen: (page: PageId) => void }) {
   const { message } = useFeedback()
@@ -52,10 +60,15 @@ export function MonitorPage({ onOpen }: { onOpen: (page: PageId) => void }) {
   const dark = useStore(themeState) === 'dark'
   const [params, setParams] = useState<ParamDef[]>([])
   const [range, setRange] = useState(0)
-  /** 不画的曲线（点了曲线的小标签） */
-  const [hidden, setHidden] = useState<string[]>([])
+  /** 能画的曲线（"曲线展示"不是"否"的采样参数），交给趋势区 */
+  const curves = useMemo<CurveDef[]>(() => params.filter((param) => param.curve !== '否').map(toCurve), [params])
   /** 每个点位最新一轮的读数 */
   const [latest, setLatest] = useState<Record<string, Reading>>({})
+  /** 同一份读数（趋势区卡头上的当前值）：没读到是 null，NaN 是文字 */
+  const readings = useMemo<Record<string, Reading['value']>>(
+    () => Object.fromEntries(Object.entries(latest).map(([name, reading]) => [name, reading.ok ? reading.value : null])),
+    [latest]
+  )
   const [lastTick, setLastTick] = useState<number | null>(null)
   /**
    * 横轴的右端：采样时跟着最新一轮走；没在采样时停在"进这一页、换设备、换时间范围"的那一刻，之后不动（和旧界面一样）。
@@ -73,10 +86,35 @@ export function MonitorPage({ onOpen }: { onOpen: (page: PageId) => void }) {
 
   const palette = useMemo(() => chartColors(dark), [dark])
 
+  // 趋势区的状态（时间窗口、纵轴、分组、显隐）归 TrendController 管：换设备、换档位、换主题、来新数据时告诉它
+  const [controller] = useState(() => new TrendController())
+  const trendState = useTrend(controller)
+  useEffect(() => {
+    controller.setDevice(deviceId)
+  }, [controller, deviceId])
+  useEffect(() => {
+    controller.setRange(TIME_RANGES[range])
+  }, [controller, range])
+  useEffect(() => {
+    controller.setPalette(palette)
+  }, [controller, palette])
+  useEffect(() => {
+    controller.setSource({ curves, points: trend.current, latest: readings, lastTick, anchor, revision })
+  }, [controller, curves, readings, lastTick, anchor, revision])
+
+  // 实时点位卡收起没有（用户 2026-12-04 要的）：收起后趋势区多出一大块
+  const [tilesCollapsed, setTilesCollapsed] = useState(readTilesCollapsed)
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(TILES_KEY, tilesCollapsed ? '1' : '0')
+    } catch {
+      // 存不下就算了，这一回照样能用
+    }
+  }, [tilesCollapsed])
+
   // 换设备：重读这台设备的采样参数，曲线和读数清空；正在采样的话换成采这台
   useEffect(() => {
     setParams([])
-    setHidden([])
     setLatest({})
     setLastTick(null)
     setAnchor(Date.now())
@@ -101,14 +139,22 @@ export function MonitorPage({ onOpen }: { onOpen: (page: PageId) => void }) {
     }
   }, [deviceId])
 
-  // 每一轮的结果：记下最新读数，往曲线上追加一个点（没读到的不加点，曲线连过去）
+  // 每一轮的结果：记下最新读数，往曲线上追加一个点（没读到的不加点，曲线连过去）。
+  // 设备回 NaN 的也是一个点（曲线在这一下断开，提示框里照实写 NaN）：后台发来的是文字，Number('NaN') 就是那个数。
+  // 曲线只留"当前档位时长两倍"以内的（放大时往回看用得上），更早的丢掉
   useEffect(() => {
     return on('poll.tick', (tick) => {
       if (tick.device_id !== deviceIdRef.current) return
+      const horizon = tick.at - TIME_RANGES[rangeRef.current].seconds * 2000
       for (const [name, info] of Object.entries(tick.values)) {
-        const points = trend.current.get(name)
-        if (points && info.ok && info.value !== null) {
-          points.push([tick.at, info.value])
+        let points = trend.current.get(name)
+        if (!points) continue
+        if (points.length && points[0][0] < horizon) {
+          points = trimToHorizon(points, horizon)
+          trend.current.set(name, points)
+        }
+        if (info.ok && info.value !== null) {
+          points.push([tick.at, typeof info.value === 'number' ? info.value : Number(info.value)])
           if (points.length > TREND_POINTS) points.splice(0, points.length - TREND_POINTS)
         }
       }
@@ -176,33 +222,10 @@ export function MonitorPage({ onOpen }: { onOpen: (page: PageId) => void }) {
     }
   }
 
-  // 画在图上的曲线："曲线展示"不是"否"、也没被点掉的采样参数。
-  // 颜色按参数在采样参数里的位置定（和旧界面一致），所以隐藏一条不会让别的换颜色
-  const indexOf = (param: ParamDef): number => params.findIndex((item) => item.name === param.name)
-  const series = useMemo<TrendSeries[]>(() => {
-    const windowStart = (lastTick ?? anchor) - TIME_RANGES[range].seconds * 1000
-    return params.flatMap((param) => {
-      if (param.curve === '否' || hidden.includes(param.name)) return []
-      const points = trend.current.get(param.name)
-      if (!points?.length) return []
-      const shown: [number, number][] = []
-      for (const [time, value] of points) if (time >= windowStart) shown.push([time, value])
-      const display = param.display || param.name
-      return [
-        {
-          name: param.unit ? `${display}(${param.unit})` : display,
-          color: palette[indexOf(param) % palette.length],
-          points: shown,
-        },
-      ]
-    })
-    // revision 是"清空"的信号；indexOf 只读 params
-  }, [params, hidden, lastTick, range, palette, revision, anchor])
-  const only = series.length === 1 ? series[0].name : undefined
-
-  const curveParams = params.filter((param) => param.curve !== '否')
-  const now = lastTick ?? anchor
-  const deviceName = deviceList.find((item) => item.id === deviceId)?.name
+  const device = deviceList.find((item) => item.id === deviceId)
+  const deviceName = device?.name
+  // 页头的设备下拉要放得下"设备名 (slave 地址)"：名字长的时候跟着变宽，最窄 200（设计稿）
+  const deviceSelectWidth = useMemo(() => (device ? fitSelectWidth(`${device.name} (slave ${device.slave_id})`) : 200), [device])
 
   return (
     <div className="page page-fill h-full">
@@ -220,7 +243,7 @@ export function MonitorPage({ onOpen }: { onOpen: (page: PageId) => void }) {
             ariaLabel="监控的设备"
             value={deviceId}
             onChange={(next) => void changeDevice(next)}
-            width={200}
+            width={deviceSelectWidth}
           />,
         ]}
       />
@@ -257,14 +280,24 @@ export function MonitorPage({ onOpen }: { onOpen: (page: PageId) => void }) {
         <>
           <Card
             size="small"
+            className={tilesCollapsed ? 'tiles-card is-collapsed' : 'tiles-card'}
             title={
               <Space size={8}>
                 实时点位
                 <StatusTag tone={running ? 'ok' : 'muted'}>{running ? '采集中' : '未采样'}</StatusTag>
               </Space>
             }
+            extra={
+              <IconButton
+                label={tilesCollapsed ? '展开点位' : '收起点位'}
+                className="icon-btn-sm icon-btn-plain"
+                onClick={() => setTilesCollapsed((value) => !value)}
+              >
+                {tilesCollapsed ? <ChevronDown size={16} /> : <ChevronUp size={16} />}
+              </IconButton>
+            }
           >
-            <div className="grid grid-cols-4 gap-3">
+            <div className={tilesCollapsed ? 'hidden' : 'grid grid-cols-4 gap-3'}>
               {params.map((param) => (
                 <Metric
                   key={param.name}
@@ -281,69 +314,30 @@ export function MonitorPage({ onOpen }: { onOpen: (page: PageId) => void }) {
 
           <Card
             size="small"
-            className="flex min-h-0 flex-1 flex-col"
+            className="trend-card flex min-h-0 flex-1 flex-col"
             title="短周期趋势"
+            // 跟着最新时右边是操作提示；缩放、拖动过之后写现在看的窗口
+            extra={
+              trendState.follow ? (
+                <span className="text-xs text-fg-secondary">滚轮缩放 · 拖动平移 · 双击回到最新</span>
+              ) : (
+                <span className="text-xs" style={{ color: 'var(--color-primary)' }} data-testid="trend-window">
+                  {formatWindow(trendState.window)}
+                </span>
+              )
+            }
             styles={{ body: { flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', rowGap: 12 } }}
           >
-            {/* 图例在左、控件在右，中间撑开。图例每块 28 高、浅灰底；点一下隐藏 / 显示那条曲线 */}
-            <div className="flex flex-wrap items-center gap-1.5">
-              {curveParams.map((param) => (
-                <LegendItem
-                  key={param.name}
-                  name={param.unit ? `${param.display || param.name}(${param.unit})` : param.display || param.name}
-                  color={palette[indexOf(param) % palette.length]}
-                  active={!hidden.includes(param.name)}
-                  onClick={() =>
-                    setHidden((current) =>
-                      current.includes(param.name)
-                        ? current.filter((item) => item !== param.name)
-                        : [...current, param.name]
-                    )
-                  }
-                />
-              ))}
-              <div className="flex-1" />
-              {/* 右边的控件顶边对齐（设计稿），互相之间隔 8 */}
-              <div className="flex items-start gap-2">
-                <Select
-                  aria-label="时间范围"
-                  style={{ width: 110 }}
-                  value={range}
-                  onChange={changeRange}
-                  options={TIME_RANGES.map((item, index) => ({ value: index, label: item.label }))}
-                />
-                {running ? (
-                  // 采样中"暂停"是红色的实心按钮
-                  <Button size="small" type="primary" danger icon={<Pause />} onClick={() => void pause()}>
-                    暂停
-                  </Button>
-                ) : (
-                  <Button size="small" type="primary" icon={<Play />} onClick={() => void start()}>
-                    开始采样
-                  </Button>
-                )}
-                <Button size="small" icon={<Eraser />} onClick={clear}>
-                  清除
-                </Button>
-              </div>
-            </div>
-            {/* 图固定 224 高（设计稿）：上面 16、下面 30 留给刻度。还没有点的时候图中间是一句提示，横轴的时刻也不画（设计稿的"未采样"） */}
-            <div className="relative">
-              <TrendChart
-                series={series}
-                yName={only}
-                height={224}
-                showLegend={false}
-                xWindow={[now - TIME_RANGES[range].seconds * 1000, now]}
-                xTickCount={series.length > 0 ? 3 : undefined}
-                xLabelFormat="time"
-              />
-              {series.length === 0 && (
-                <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-fg-secondary">
-                  点了「开始采样」后，这里画出最近一段时间的曲线
-                </div>
-              )}
-            </div>
+            <TrendArea
+              controller={controller}
+              ranges={TIME_RANGES}
+              range={range}
+              onChangeRange={changeRange}
+              running={running}
+              onStart={() => void start()}
+              onPause={() => void pause()}
+              onClear={clear}
+            />
           </Card>
         </>
       )}
@@ -351,16 +345,71 @@ export function MonitorPage({ onOpen }: { onOpen: (page: PageId) => void }) {
   )
 }
 
-/** 一个点位的读数：读到了就按小数位格式化，没读到是 -- */
+/** 一个采样参数变成趋势区的一条曲线：设备量程里填了数字才带上 */
+function toCurve(param: ParamDef): CurveDef {
+  const min = toNumber(param.min)
+  const max = toNumber(param.max)
+  return {
+    name: param.name,
+    display: param.display || param.name,
+    unit: param.unit,
+    decimals: param.decimals,
+    ...(min === undefined ? {} : { min }),
+    ...(max === undefined ? {} : { max })
+  }
+}
+
+/** 参数配置里填的范围：能当成数字的转成数字，没填或不是数字就没有 */
+function toNumber(value: number | string): number | undefined {
+  if (typeof value === 'number') return Number.isFinite(value) ? value : undefined
+  const text = value.trim()
+  if (!text) return undefined
+  const parsed = Number(text)
+  return Number.isFinite(parsed) ? parsed : undefined
+}
+
+/** 实时点位卡是不是收着的 */
+function readTilesCollapsed(): boolean {
+  try {
+    return window.localStorage.getItem(TILES_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
+/** 一个下拉框放得下这段文字要多宽：文字的宽 + 两头的内边距和右边的箭头（组件库默认样式的下拉框）。最窄 200 */
+function fitSelectWidth(text: string): number {
+  const context = document.createElement('canvas').getContext('2d')
+  if (!context) return 200
+  context.font = `14px ${getComputedStyle(document.body).fontFamily}`
+  return Math.max(200, Math.ceil(context.measureText(text).width) + 48)
+}
+
+/** 缩放、拖动之后的窗口说明："已缩放：14:31:20 ～ 14:31:40（20 秒）" */
+function formatWindow(window: [number, number]): string {
+  const seconds = Math.round((window[1] - window[0]) / 1000)
+  const duration =
+    seconds % 3600 === 0 ? `${seconds / 3600} 小时` : seconds % 60 === 0 ? `${seconds / 60} 分钟` : `${seconds} 秒`
+  return `已缩放：${dayjs(window[0]).format('HH:mm:ss')} ～ ${dayjs(window[1]).format('HH:mm:ss')}（${duration}）`
+}
+
+/** 读到了的读数：数字，或者设备回的 NaN 这样的文字；没读到（这一轮读失败，或者还没读过）是 undefined */
+function readValue(reading: Reading | undefined): number | SpecialValue | undefined {
+  if (!reading?.ok || reading.value === null || reading.value === undefined) return undefined
+  return reading.value
+}
+
+/** 一个点位的读数：读到了就按小数位格式化，没读到是 --；设备回的 NaN 照实写 */
 function metricValue(reading: Reading | undefined, decimals: number): string {
-  if (!reading?.ok || reading.value === null || reading.value === undefined) return '--'
-  return reading.value.toFixed(decimals)
+  const value = readValue(reading)
+  if (value === undefined) return '--'
+  return typeof value === 'string' ? value : value.toFixed(decimals)
 }
 
 /** 读数卡的状态行：读到了写"更新于"，还没读过写"还没有读到数据"，读失败时不写（由原因顶替） */
 function metricStatus(reading: Reading | undefined, at: number | null): string | undefined {
   if (!reading) return '还没有读到数据'
-  if (reading.ok && reading.value !== null && reading.value !== undefined) {
+  if (readValue(reading) !== undefined) {
     return `更新于 ${at !== null ? new Date(at).toLocaleTimeString('sv-SE') : ''}`
   }
   return undefined
@@ -368,6 +417,6 @@ function metricStatus(reading: Reading | undefined, at: number | null): string |
 
 /** 读数卡读失败的原因（有它时状态行用红色显示它） */
 function metricError(reading: Reading | undefined): string | undefined {
-  if (!reading || (reading.ok && reading.value !== null && reading.value !== undefined)) return undefined
+  if (!reading || readValue(reading) !== undefined) return undefined
   return `读取失败：${reading.error || '无数据'}`
 }

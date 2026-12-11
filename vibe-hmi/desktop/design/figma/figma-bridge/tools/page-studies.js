@@ -4,7 +4,7 @@
 const fs = require('fs');
 const path = require('path');
 const L = require('./lib');
-const { C, T, Row, Col, Tag, Pill, Button, IconButton, Select, Input, Switch, Checkbox, Segmented, Field, InfoRow, Card, Table, Kpi, Metric, MetricGrid, LegendItem, Page, Dialog, walk, toPoints } = L;
+const { C, T, Row, Col, Tag, Pill, Button, IconButton, Select, Input, Switch, Checkbox, Segmented, Field, InfoRow, Card, Table, Kpi, Metric, MetricGrid, LegendItem, Page, Dialog, Menu, Tooltip, walk, toPoints } = L;
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const tokens = JSON.parse(fs.readFileSync(path.join(ROOT, 'design', 'tokens.json'), 'utf8'));
@@ -56,7 +56,7 @@ const collapsedFrame = Page({
 });
 
 /* ---- 样式表 ---- */
-const colorOrder = ['bg', 'surface', 'surface/alt', 'text/primary', 'text/secondary', 'border', 'primary', 'primary/soft', 'on/primary', 'success', 'success/soft', 'warning', 'warning/soft', 'danger', 'danger/soft', 'scrim', 'chart/1', 'chart/2', 'chart/3', 'chart/4', 'chart/5', 'chart/6'];
+const colorOrder = ['bg', 'surface', 'surface/alt', 'text/primary', 'text/secondary', 'border', 'primary', 'primary/soft', 'on/primary', 'success', 'success/soft', 'warning', 'warning/soft', 'danger', 'danger/soft', 'scrim', 'chart/1', 'chart/2', 'chart/3', 'chart/4', 'chart/5', 'chart/6', 'chart/7', 'chart/8', 'chart/9', 'chart/10'];
 const swatch = (key) => Col([
   { type: 'rect', name: '色块/' + key, w: 'fill', h: 56, radius: 'radius/sm', fill: 'color/' + key, stroke: C.border },
   T(key, { style: 'caption', bold: true }),
@@ -77,7 +77,7 @@ const stylesheet = {
   children: [
     Row([T('样式表', { style: 'title' }), T('上位机 · 浅色 / 深色', { style: 'caption', color: C.sub })], { name: '页头', w: 'fill', gap: 12, crossAlign: 'end' }),
     Card({ title: '颜色', subtitle: '状态色永远配文字,不只靠颜色', children: [grid(colorOrder.slice(0, 16).map(swatch), 8)] }),
-    Card({ title: '曲线颜色', subtitle: '按顺序取用,隐藏一条不改变其余的颜色', children: [grid(colorOrder.slice(16).map(swatch), 6)] }),
+    Card({ title: '曲线颜色', subtitle: '按顺序取用,隐藏一条不改变其余的颜色', children: [grid(colorOrder.slice(16).map(swatch), 10)] }),
     Card({ title: '字号', children: Col(Object.keys(tokens.type).map((role) => typeSample(role, {
       caption: '次要说明 标签 表头', body: '正文、表格内容、输入框', title: '页面标题 18', value: '0.4000 读数 20', display: '36.0000 大数字',
     }[role])), { name: '字号', w: 'fill', gap: 10 }) }),
@@ -98,8 +98,38 @@ const stylesheet = {
 const box = { L: 40, R: 544, Tp: 16, B: 150 };
 const sampleChart = L.Chart({ w: 560, h: 180, left: 40, right: 16, yLabels: ['1.0', '0.5', '0'], xLabels: [{ at: 80, label: '14:31:05' }, { at: 292, label: '14:31:35' }, { at: 504, label: '14:32:05' }],
   series: [0, 1, 2].map((i) => ({ color: L.CHART[i], points: toPoints(walk(i + 3, 40, 0.3 + i * 0.2, 0.08), box, 0, 1) })) });
+/* ---- 趋势区的三个新构件(2026-12-04):图卡、菜单、悬浮提示 ---- */
+// 图卡宽 568 = 组件页一张卡的里宽;高 209 只是为了和右边那张卡等高(页面里是 200)
+const trendBox = { L: 52, R: 568 - 28 - 12, Tp: 6, B: 209 - 48 - 22 };
+const trendSample = L.TrendCard({
+  title: [{ name: '压力', color: L.CHART[0] }, { name: '密度', color: L.CHART[2] }], unit: 'MPa', values: ['0.4070', '0.4000'], range: '0.395 ~ 0.415', w: 568, h: 209,
+  chart: {
+    series: [0, 2].map((i) => ({ color: L.CHART[i], points: toPoints(walk(i + 11, 60, 0.404 - i * 0.002, 0.003), trendBox, 0.395, 0.415) })),
+    yLabels: ['0.415', '0.410', '0.405', '0.400', '0.395'],
+    xLabels: [{ at: 92, label: '14:31:05' }, { at: (52 + 528) / 2, label: '14:31:35' }, { at: 528 - 40, label: '14:32:05' }],
+    cursorX: 300,
+  },
+});
+const cardMenuSample = L.Menu([
+  { kind: 'radio', label: '自动（随数据）', checked: true },
+  { kind: 'radio', label: '从零开始' },
+  { kind: 'radio', label: '固定量程…' },
+  { kind: 'radio', label: '恢复默认' },
+  { kind: 'sep' },
+  { kind: 'item', label: '移到分组', sub: true },
+  { kind: 'item', label: '不显示这张图的曲线', danger: true },
+], { name: '图卡菜单', w: 232 });
+const tooltipSample = L.Tooltip({
+  name: '悬浮提示', w: 250, title: '14:31:36',
+  rows: [
+    { color: L.CHART[0], name: '压力', value: '0.4078', unit: 'MPa' },
+    { color: L.CHART[2], name: '密度', value: '0.4021', unit: 'MPa' },
+    { color: L.CHART[1], name: '温度', value: '24.31', unit: '℃' },
+  ],
+});
+
 const content = {
-  name: '内容', w: 1280, h: 1040, layout: 'vertical', fill: C.bg, padding: 24, gap: 16,
+  name: '内容', w: 1280, h: 1325, layout: 'vertical', fill: C.bg, padding: 24, gap: 16,
   children: [
     Row([T('组件', { style: 'title' }), T('上位机 · 浅色 / 深色', { style: 'caption', color: C.sub })], { name: '页头', w: 'fill', gap: 12, crossAlign: 'end' }),
     Row([
@@ -129,6 +159,12 @@ const content = {
       ] }),
     ], { name: '中排', w: 'fill', gap: 16, crossAlign: 'start' }),
     Row([
+      Card({ title: '趋势图卡', subtitle: '每张图自己一根纵轴;虚线是联动时的准线', w: 'fill', children: [trendSample] }),
+      Card({ title: '下拉菜单与悬浮提示', subtitle: '菜单一行 32;提示 = 时刻 + 每条曲线一行', w: 'fill', children: [
+        Row([cardMenuSample, tooltipSample], { name: '菜单与提示', w: 'fill', gap: 16, crossAlign: 'start' }),
+      ] }),
+    ], { name: '趋势排', w: 'fill', gap: 16, crossAlign: 'start' }),
+    Row([
       Card({ title: '表格', w: 'fill', children: [Table({ checkbox: true, checked: [1], selected: [1], columns: [{ title: '设备名称' }, { title: '地址', w: 90, mono: true }, { title: '状态', w: 100 }], rows: [['变送器1', '1000', Tag('在线', 'success')], ['变送器2', '', Tag('离线')], ['多压力传感器设备', '1300', Tag('在线', 'success')]] })] }),
       Card({ title: '信息行与报文', w: 'fill', gap: 8, children: [
         InfoRow('软件名称', 'multi-protocol-hmi'), InfoRow('数据目录', 'D:/…/vibe-hmi', { mono: true }),
@@ -138,11 +174,11 @@ const content = {
     ], { name: '下排', w: 'fill', gap: 16, crossAlign: 'start' }),
   ],
 };
-const components = { name: 'S00_组件', note: '按钮:一页只放一个 primary;工具行用 sm 小号。顶栏最左是收起 / 展开菜单。标签:同色浅底 + 同色字。表格:表头浅底小字,行间细线。', w: 1280, h: 1040, layout: 'none', fill: C.bg, children: [Object.assign({}, content, { x: 0, y: 0 })] };
+const components = { name: 'S00_组件', note: '按钮:一页只放一个 primary;工具行用 sm 小号。顶栏最左是收起 / 展开菜单。标签:同色浅底 + 同色字。表格:表头浅底小字,行间细线。趋势图卡:每张图自己一根纵轴,卡头写当前值和量程;菜单一行 32;悬浮提示第一行是时刻。', w: 1280, h: 1325, layout: 'none', fill: C.bg, children: [Object.assign({}, content, { x: 0, y: 0 })] };
 const dialogSample = Object.assign({}, components, {
   name: 'S00_组件.对话框', note: '对话框:遮罩 40%,宽 520(报文类 640),在主区(侧栏右边)里水平、垂直都居中,多高都居中;标题 18 粗带图标,按钮靠右,主操作在最右。',
   children: [Object.assign({}, content, { x: 0, y: 0 })].concat(Dialog({
-    title: '删除 2 个设备？', icon: 'alert', tone: 'danger', areaH: 1040,
+    title: '删除 2 个设备？', icon: 'alert', tone: 'danger', areaH: 1325,
     body: [
       T('将删除「变送器1」、「变送器2」，它们的全部参数会一并删除。'),
       T('历史采样与报警数据会保留在库里，但删除后不再可见。', { color: C.sub }),
